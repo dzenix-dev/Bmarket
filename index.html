@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BMarket</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+body{font-family:system-ui,sans-serif;margin:0;background:#0f1117;color:#eee;padding:12px}
+h1{font-size:22px;margin:4px 0 10px}
+.bar{display:flex;justify-content:space-between;background:#1b1e28;padding:10px;border-radius:10px;margin-bottom:12px}
+.card{background:#1b1e28;border-radius:12px;padding:12px;margin-bottom:12px}
+.q{font-weight:600;margin-bottom:4px}
+.meta{font-size:12px;color:#9aa;margin-bottom:8px}
+.out{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;padding:6px 0;border-top:1px solid #2a2e3a;font-size:14px}
+button{background:#3b82f6;color:#fff;border:0;border-radius:8px;padding:6px 10px;font-size:13px;margin-left:4px}
+button.sell{background:#475569}
+button.reset{background:#7f1d1d;margin:10px 0 0;width:100%;padding:10px}
+input{width:60px;padding:5px;border-radius:6px;border:1px solid #333;background:#0f1117;color:#eee}
+.won{color:#4ade80;font-weight:600}.lost{color:#f87171}
+</style>
+</head>
+<body>
+<h1>BMarket</h1>
+<div class="bar"><span>Cash: <b id="cash"></b></span><span>Net worth: <b id="nw"></b></span></div>
+<div id="markets">Loading markets...</div>
+<button class="reset" onclick="reset()">Reset my progress</button>
+
+<script>
+const START = 1000, B = 100, KEY = 'bmarket-v1';
+let markets = [], state = load();
+
+if (window.Telegram && Telegram.WebApp) { Telegram.WebApp.ready(); Telegram.WebApp.expand(); }
+
+function load() {
+  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s) return s; } catch (e) {}
+  return { cash: START, q: {}, h: {}, settled: [] };
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+
+// LMSR cost in coins: each winning share pays 100 coins
+function cost(q) {
+  const mx = Math.max(...q) / B;
+  return 100 * B * (mx + Math.log(q.reduce((s, x) => s + Math.exp(x / B - mx), 0)));
+}
+function prices(q) {
+  const mx = Math.max(...q) / B;
+  const e = q.map(x => Math.exp(x / B - mx));
+  const s = e.reduce((a, b) => a + b, 0);
+  return e.map(v => v / s);
+}
+function qOf(m) {
+  if (!state.q[m.id]) {
+    state.q[m.id] = m.startingOdds
+      ? m.startingOdds.map(p => B * Math.log(p / 100))
+      : m.outcomes.map(() => 0);
+  }
+  return state.q[m.id];
+}
+function hold(m) {
+  if (!state.h[m.id]) state.h[m.id] = m.outcomes.map(() => 0);
+  return state.h[m.id];
+}
+function isClosed(m) { return !!m.result || Date.now() > new Date(m.closes).getTime(); }
+
+// Pay winners once per market, then clear positions
+function settle() {
+  markets.forEach(m => {
+    if (!m.result || state.settled.includes(m.id)) return;
+    const i = m.outcomes.indexOf(m.result);
+    if (i >= 0) state.cash += hold(m)[i] * 100;
+    state.h[m.id] = m.outcomes.map(() => 0);
+    state.settled.push(m.id);
+  });
+  save();
+}
+
+function trade(id, i, side) {
+  const m = markets.find(x => x.id === id);
+  if (!m || isClosed(m)) return;
+  const x = parseInt(document.getElementById('a-' + id).value, 10);
+  if (!(x > 0)) { alert('Enter a whole number of shares'); return; }
+  const q = qOf(m), h = hold(m), before = cost(q), qq = q.slice();
+  if (side === 'buy') {
+    qq[i] += x;
+    const c = Math.ceil(cost(qq) - before);
+    if (c > state.cash) { alert('Not enough coins'); return; }
+    state.cash -= c; h[i] += x;
+  } else {
+    if (h[i] < x) { alert('You do not hold that many shares'); return; }
+    qq[i] -= x;
+    state.cash += Math.floor(before - cost(qq));
+    h[i] -= x;
+  }
+  state.q[id] = qq;
+  save();
+  render();
+}
+
+function render() {
+  const box = document.getElementById('markets');
+  let nw = state.cash;
+  box.innerHTML = markets.map(m => {
+    const p = prices(qOf(m)), h = hold(m), closed = isClosed(m);
+    const resolved = !!m.result;
+    const rows = m.outcomes.map((o, i) => {
+      if (!resolved) nw += h[i] * p[i] * 100;
+      const cls = resolved ? (o === m.result ? 'won' : 'lost') : '';
+      const btns = closed ? '' :
+        `<span><button onclick="trade('${m.id}',${i},'buy')">Buy</button>` +
+        `<button class="sell" onclick="trade('${m.id}',${i},'sell')">Sell</button></span>`;
+      return `<div class="out"><span class="${cls}">${o}</span>` +
+        `<span>${(p[i] * 100).toFixed(1)}% · you hold ${h[i]}</span>${btns}</div>`;
+    }).join('');
+    const status = resolved ? 'Result: ' + m.result
+      : closed ? 'Closed, awaiting result'
+      : 'Closes ' + new Date(m.closes).toLocaleString();
+    const input = closed ? '' :
+      `Shares: <input id="a-${m.id}" type="number" min="1" value="1">`;
+    return `<div class="card"><div class="q">${m.question}</div>` +
+      `<div class="meta">${status}</div>${input}${rows}</div>`;
+  }).join('');
+  document.getElementById('cash').textContent = Math.round(state.cash);
+  document.getElementById('nw').textContent = Math.round(nw);
+}
+
+function reset() {
+  if (confirm('Reset all coins and positions?')) {
+    localStorage.removeItem(KEY);
+    state = load();
+    render();
+  }
+}
+
+fetch('markets.json')
+  .then(r => r.json())
+  .then(d => { markets = d; settle(); render(); })
+  .catch(() => { document.getElementById('markets').textContent = 'Could not load markets.json. Host this page over HTTPS with markets.json in the same folder.'; });
+</script>
+</body>
+</html>
