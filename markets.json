@@ -1,18 +1,213 @@
 [
-  {"id":"fb-ars-ips","question":"Arsenal vs Ipswich","outcomes":["Arsenal","Draw","Ipswich"],"startingOdds":[84.3,10.5,5.2],"closes":"2027-01-02T15:00:00Z","result":null},
-  {"id":"fb-liv-cov","question":"Liverpool vs Coventry City","outcomes":["Liverpool","Draw","Coventry"],"startingOdds":[78.8,12.8,8.4],"closes":"2027-01-02T15:00:00Z","result":null},
-  {"id":"fb-bre-cry","question":"Brentford vs Crystal Palace","outcomes":["Brentford","Draw","Crystal Palace"],"startingOdds":[60.7,21.5,17.8],"closes":"2027-01-02T15:00:00Z","result":null},
-  {"id":"fb-che-new","question":"Chelsea vs Newcastle","outcomes":["Chelsea","Draw","Newcastle"],"startingOdds":[54,23.4,22.6],"closes":"2027-01-03T14:00:00Z","result":null},
-  {"id":"fb-mci-tot","question":"Man City vs Tottenham","outcomes":["Man City","Draw","Tottenham"],"startingOdds":[57.3,22.5,20.2],"closes":"2027-01-03T16:30:00Z","result":null},
-  {"id":"la-rma-get","question":"Real Madrid vs Getafe","outcomes":["Real Madrid","Draw","Getafe"],"startingOdds":[88.9,7.8,3.3],"closes":"2027-01-03T15:15:00Z","result":null},
-  {"id":"la-esp-bar","question":"Espanyol vs Barcelona","outcomes":["Espanyol","Draw","Barcelona"],"startingOdds":[6.4,10.4,83.2],"closes":"2027-01-02T20:00:00Z","result":null},
-  {"id":"la-rvc-atm","question":"Rayo Vallecano vs Atletico Madrid","outcomes":["Rayo Vallecano","Draw","Atletico Madrid"],"startingOdds":[19.8,23.3,56.9],"closes":"2027-01-02T13:00:00Z","result":null},
-  {"id":"la-rso-osa","question":"Real Sociedad vs Osasuna","outcomes":["Real Sociedad","Draw","Osasuna"],"startingOdds":[57.6,22.2,20.2],"closes":"2027-01-02T17:30:00Z","result":null},
-  {"id":"la-bet-ala","question":"Real Betis vs Alaves","outcomes":["Real Betis","Draw","Alaves"],"startingOdds":[57,22.9,20.1],"closes":"2027-01-04T20:00:00Z","result":null},
-  {"id":"ev-nasdaq","question":"Will the Nasdaq Composite close above its Jan 1, 2027 level on Jan 29, 2027?","outcomes":["Yes","No"],"startingOdds":[50,50],"closes":"2027-01-29T21:00:00Z","result":null},
-  {"id":"ev-fed-jan","question":"Will the US Federal Reserve cut rates at its January 2027 meeting?","outcomes":["Yes","No"],"startingOdds":[50,50],"closes":"2027-01-28T23:59:00Z","result":null},
-  {"id":"ev-ucl-rma","question":"Will Real Madrid win the 2026-27 UEFA Champions League?","outcomes":["Yes","No"],"startingOdds":[50,50],"closes":"2027-05-30T18:00:00Z","result":null},
-  {"id":"ev-pl-postpone","question":"Will any Premier League match be postponed due to weather between Jan 2 and Jan 31, 2027?","outcomes":["Yes","No"],"startingOdds":[50,50],"closes":"2027-01-31T23:59:00Z","result":null},
-  {"id":"ev-openai-model","question":"Will OpenAI release a new flagship model before March 31, 2027?","outcomes":["Yes","No"],"startingOdds":[50,50],"closes":"2027-03-31T23:59:00Z","result":null},
-  {"id":"ev-tashkent-snow","question":"Will Tashkent record measurable snowfall between Jan 2 and Jan 31, 2027?","outcomes":["Yes","No"],"startingOdds":[50,50],"closes":"2027-01-31T23:59:00Z","result":null}
+  {
+    "id": "btc-60k-jan-2027",
+    "question": "Will Bitcoin hit $60,000 before February 2027?",
+    "outcomes": [
+      "Yes",
+      "No"
+    ],
+    "startingOdds": [
+      35,
+      65
+    ],
+    "closes": "2027-01-31T23:59:00Z"
+  },
+  {
+    "id": "pl-transfer-record-jan-2027",
+    "question": "Will any Premier League club sign a player for £80M+ before the January window closes?",
+    "outcomes": [
+      "Yes",
+      "No"
+    ],
+    "startingOdds": [
+      40,
+      60
+    ],
+    "closes": "2027-02-01T23:00:00Z"
+  },
+  {
+    "id": "aus-open-2027-winner",
+    "question": "Who wins the 2027 Australian Open Men's Singles?",
+    "outcomes": [
+      "Jannik Sinner",
+      "Carlos Alcaraz",
+      "Novak Djokovic",
+      "Other"
+    ],
+    "startingOdds": [
+      35,
+      32,
+      18,
+      15
+    ],
+    "closes": "2027-01-31T08:00:00Z"
+  },
+  {
+    "id": "f1-bahrain-2027",
+    "question": "Who wins the 2027 Formula 1 season opener in Bahrain?",
+    "outcomes": [
+      "Max Verstappen",
+      "Lando Norris",
+      "Charles Leclerc",
+      "Other"
+    ],
+    "startingOdds": [
+      32,
+      28,
+      20,
+      20
+    ],
+    "closes": "2027-03-14T15:00:00Z"
+  },
+  {
+    "id": "ton-price-q1-2027",
+    "question": "Will TON beat Bitcoin in % gains in January 2027?",
+    "outcomes": [
+      "Yes",
+      "No"
+    ],
+    "startingOdds": [
+      48,
+      52
+    ],
+    "closes": "2027-01-31T23:59:00Z"
+  },
+  {
+    "id": "ucl-inter-liverpool-jan2027",
+    "question": "Inter Milan vs Liverpool (Jan 19): Who wins?",
+    "outcomes": [
+      "Inter Milan",
+      "Draw",
+      "Liverpool"
+    ],
+    "startingOdds": [
+      38,
+      28,
+      34
+    ],
+    "closes": "2027-01-19T20:00:00Z"
+  },
+  {
+    "id": "ucl-munich-united-jan2027",
+    "question": "Man United vs Bayern Munich (Jan 20): Who wins?",
+    "outcomes": [
+      "Man United",
+      "Draw",
+      "Bayern Munich"
+    ],
+    "startingOdds": [
+      30,
+      26,
+      44
+    ],
+    "closes": "2027-01-20T20:00:00Z"
+  },
+  {
+    "id": "ucl-sporting-barca-jan2027",
+    "question": "Sporting CP vs Barcelona (Jan 20): Who wins?",
+    "outcomes": [
+      "Sporting CP",
+      "Draw",
+      "Barcelona"
+    ],
+    "startingOdds": [
+      28,
+      27,
+      45
+    ],
+    "closes": "2027-01-20T20:00:00Z"
+  },
+  {
+    "id": "ucl-shakhtar-madrid-jan2027",
+    "question": "Will Real Madrid beat Shakhtar Donetsk by 2+ goals (Jan 27)?",
+    "outcomes": [
+      "Yes",
+      "No"
+    ],
+    "startingOdds": [
+      58,
+      42
+    ],
+    "closes": "2027-01-27T20:00:00Z"
+  },
+  {
+    "id": "ucl-city-sporting-jan2027",
+    "question": "Man City vs Sporting CP (Jan 27): Over 2.5 total goals?",
+    "outcomes": [
+      "Yes",
+      "No"
+    ],
+    "startingOdds": [
+      64,
+      36
+    ],
+    "closes": "2027-01-27T20:00:00Z"
+  },
+  {
+    "id": "ucl-psg-gala-jan2027",
+    "question": "PSG vs Galatasaray (Jan 27): Who wins?",
+    "outcomes": [
+      "PSG",
+      "Draw",
+      "Galatasaray"
+    ],
+    "startingOdds": [
+      62,
+      22,
+      16
+    ],
+    "closes": "2027-01-27T20:00:00Z"
+  },
+  {
+    "id": "oscars-noms-jan2027",
+    "question": "Will 'The Odyssey' get a Best Picture Oscar nomination (Jan 21)?",
+    "outcomes": [
+      "Yes",
+      "No"
+    ],
+    "startingOdds": [
+      72,
+      28
+    ],
+    "closes": "2027-01-21T13:00:00Z"
+  },
+  {
+    "id": "samsung-s27-pro-feb2027",
+    "question": "Will Samsung announce a 'Galaxy S27 Pro' model at Unpacked?",
+    "outcomes": [
+      "Yes",
+      "No"
+    ],
+    "startingOdds": [
+      55,
+      45
+    ],
+    "closes": "2027-02-17T18:00:00Z"
+  },
+  {
+    "id": "samsung-s27-ultra-price",
+    "question": "Will the Galaxy S27 Ultra start above $1,400 in the US?",
+    "outcomes": [
+      "Yes",
+      "No"
+    ],
+    "startingOdds": [
+      60,
+      40
+    ],
+    "closes": "2027-02-17T18:00:00Z"
+  },
+  {
+    "id": "oscars-2027-best-pic",
+    "question": "Will 'The Odyssey' win Best Picture at the 2027 Oscars?",
+    "outcomes": [
+      "Yes",
+      "No"
+    ],
+    "startingOdds": [
+      32,
+      68
+    ],
+    "closes": "2027-03-14T23:00:00Z"
+  }
 ]
