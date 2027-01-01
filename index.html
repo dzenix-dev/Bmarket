@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>BMarket</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#F2F2F7;--grp:#FFFFFF;--txt:#000000;--sub:#8E8E93;--sep:rgba(60,60,67,.29);--blue:#007AFF;--green:#34C759;--red:#FF3B30;--fill:#E5E5EA}
+@media(prefers-color-scheme:dark){:root{--bg:#000000;--grp:#1C1C1E;--txt:#FFFFFF;--sub:#8E8E93;--sep:rgba(84,84,88,.65);--blue:#0A84FF;--green:#30D158;--red:#FF453A;--fill:#2C2C2E}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;font-size:17px;padding-bottom:calc(60px + env(safe-area-inset-bottom));-webkit-font-smoothing:antialiased}
+.nav{position:sticky;top:0;z-index:5;height:44px;display:flex;align-items:center;justify-content:center;background:var(--bg);border-bottom:.5px solid var(--sep);font-weight:600;padding:0 72px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav .back{position:absolute;left:4px;top:0;height:44px;border:0;background:none;color:var(--blue);font-family:inherit;font-size:17px;padding:0 10px}
+.large{font-size:34px;font-weight:700;padding:14px 16px 6px}
+.sect{font-size:13px;color:var(--sub);text-transform:uppercase;padding:20px 32px 6px}
+.grp{background:var(--grp);border-radius:10px;margin:0 16px;overflow:hidden}
+.row{display:flex;align-items:center;gap:10px;padding:11px 16px;min-height:44px;border-top:.5px solid var(--sep);cursor:pointer}
+.row:first-child{border-top:0}
+.row:active{background:var(--fill)}
+.row.static{cursor:default}
+.row.static:active{background:none}
+.row .m{flex:1;min-width:0}
+.row .t{font-size:17px}
+.row .s{font-size:13px;color:var(--sub);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .r{color:var(--sub);white-space:nowrap}
+.row .r.strong{color:var(--txt);font-weight:600}
+.row .c{color:#C7C7CC;font-size:22px;line-height:1}
+.empty{color:var(--sub);text-align:center;padding:40px 16px}
+.tabbar{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--grp);border-top:.5px solid var(--sep);padding-bottom:env(safe-area-inset-bottom);z-index:6}
+.tabbar button{flex:1;border:0;background:none;padding:6px 0 8px;font-family:inherit;font-size:10px;color:var(--sub)}
+.tabbar button span{display:block;font-size:22px;line-height:28px}
+.tabbar button.on{color:var(--blue)}
+.seg{display:flex;margin:12px 16px;background:var(--fill);border-radius:9px;padding:2px}
+.seg button{flex:1;border:0;background:none;padding:7px 0;border-radius:7px;font-family:inherit;font-size:13px;font-weight:600;color:var(--txt)}
+.seg button.on{background:var(--grp);box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.amt{font-size:60px;font-weight:300;text-align:center;margin:14px 0 0;letter-spacing:-1px;min-height:72px}
+.amtsub{text-align:center;color:var(--sub);font-size:15px;margin-bottom:12px;min-height:20px}
+.chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:0 12px 14px}
+.chip{border:0;background:var(--grp);color:var(--blue);font-family:inherit;font-size:15px;font-weight:600;padding:8px 14px;border-radius:16px}
+.chip.on{background:var(--blue);color:#FFF}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 16px;margin-bottom:10px}
+.key{height:52px;border:0;border-radius:12px;background:var(--grp);color:var(--txt);font-family:inherit;font-size:24px}
+.key:active{background:var(--fill)}
+.key.blank{background:none}
+.err{color:var(--red);font-size:14px;text-align:center;min-height:20px;margin:6px 16px}
+.cta{display:block;width:calc(100% - 32px);margin:8px 16px 0;border:0;border-radius:12px;padding:15px;background:var(--blue);color:#FFF;font-family:inherit;font-size:17px;font-weight:600}
+.cta:disabled{opacity:.4}
+.cta.sell{background:var(--green)}
+</style>
+</head>
+<body>
+<div class="nav" id="nav" style="display:none"><button class="back" id="navBack" onclick="back()">‹ Back</button><span id="navTitle"></span></div>
+<div id="app"><div class="empty">Loading markets…</div></div>
+<nav class="tabbar" id="tabbar">
+  <button data-t="markets" onclick="tabTo('markets')"><span>📊</span>Markets</button>
+  <button data-t="positions" onclick="tabTo('positions')"><span>💼</span>Positions</button>
+  <button data-t="closed" onclick="tabTo('closed')"><span>✅</span>Closed</button>
+</nav>
+
+<script>
+const TG = window.Telegram && Telegram.WebApp ? Telegram.WebApp : null;
+const START = 1000, B = 100, KEY = 'bmarket-v1';
+const CH = '<span class="c">›</span>';
+let markets = [], state = load(), tab = 'markets', stack = [], T = null;
+
+if (TG) {
+  TG.ready(); TG.expand();
+  const p = TG.themeParams || {}, r = document.documentElement.style;
+  if (p.bg_color) r.setProperty('--bg', p.bg_color);
+  if (p.secondary_bg_color) r.setProperty('--grp', p.secondary_bg_color);
+  if (p.text_color) r.setProperty('--txt', p.text_color);
+  if (p.hint_color) r.setProperty('--sub', p.hint_color);
+  if (p.button_color) r.setProperty('--blue', p.button_color);
+  TG.MainButton.onClick(() => confirmTrade());
+  TG.BackButton.onClick(() => back());
+}
+
+function load() {
+  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s) return s; } catch (e) {}
+  return { cash: START, q: {}, h: {}, settled: [] };
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+function mk(id) { return markets.find(m => m.id === id); }
+function fmt(iso) { return new Date(iso).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }); }
+function fmtN(n) { return Math.round(n).toLocaleString(); }
+function hap() { try { TG && TG.HapticFeedback.impactOccurred('light'); } catch (e) {} }
+
+// Pricing: a winning share pays 100 coins
+function cost(q) {
+  const mx = Math.max(...q) / B;
+  return 100 * B * (mx + Math.log(q.reduce((s, x) => s + Math.exp(x / B - mx), 0)));
+}
+function prices(q) {
+  const mx = Math.max(...q) / B;
+  const e = q.map(x => Math.exp(x / B - mx));
+  const s = e.reduce((a, b) => a + b, 0);
+  return e.map(v => v / s);
+}
+function qOf(m) {
+  if (!state.q[m.id]) state.q[m.id] = m.startingOdds ? m.startingOdds.map(p => B * Math.log(p / 100)) : m.outcomes.map(() => 0);
+  return state.q[m.id];
+}
+function hold(m) {
+  if (!state.h[m.id]) state.h[m.id] = m.outcomes.map(() => 0);
+  return state.h[m.id];
+}
+function isClosed(m) { return !!m.result || Date.now() > new Date(m.closes).getTime(); }
+function qAfter(q, i, x) { const qq = q.slice(); qq[i] += x; return qq; }
+function buyCost(q, i, x) { return cost(qAfter(q, i, x)) - cost(q); }
+// Largest whole number of shares the budget can buy (price rises as people buy)
+function sharesFor(q, i, budget) {
+  if (budget <= 0) return 0;
+  let lo = 0, hi = 100000;
+  while (lo < hi) {
+    const mid = Math.floor((lo + hi + 1) / 2);
+    if (Math.ceil(buyCost(q, i, mid)) <= budget) lo = mid; else hi = mid - 1;
+  }
+  return lo;
+}
+function sellShares(held, pct) { return held <= 0 ? 0 : Math.max(1, Math.floor(held * pct / 100)); }
+function sellProceeds(q, i, x) { return cost(q) - cost(qAfter(q, i, -x)); }
+
+function settle() {
+  markets.forEach(m => {
+    if (!m.result || state.settled.includes(m.id)) return;
+    const i = m.outcomes.indexOf(m.result);
+    if (i >= 0) state.cash += hold(m)[i] * 100;
+    state.h[m.id] = m.outcomes.map(() => 0);
+    state.settled.push(m.id);
+  });
+  save();
+}
+
+function portfolio() {
+  let v = 0;
+  markets.forEach(m => { if (!m.result) { const p = prices(qOf(m)); hold(m).forEach((n, i) => v += n * p[i] * 100); } });
+  return v;
+}
+
+function row(inner, act) {
+  return `<div class="row${act ? '' : ' static'}"${act ? ` onclick="${act}"` : ''}>${inner}</div>`;
+}
+
+function tabTo(t) { tab = t; stack = []; render(); }
+function openDetail(mid) { stack.push({ v: 'detail', mid }); render(); }
+function openTrade(mid, i, side) { T = { mid, i, side: side || 'buy', amt: '', pct: 50 }; stack.push({ v: 'trade' }); render(); }
+function back() { stack.pop(); render(); }
+function setSide(s) { T.side = s; T.pct = 50; T.amt = ''; render(); }
+function setAmt(v) { T.amt = String(v); hap(); render(); }
+function setPct(p) { T.pct = p; hap(); render(); }
+function press(d) {
+  if (d === 'del') T.amt = T.amt.slice(0, -1);
+  else if (T.amt.length < 7) T.amt = (T.amt === '0' ? '' : T.amt) + d;
+  hap(); render();
+}
+
+function render() {
+  const top = stack[stack.length - 1];
+  document.querySelectorAll('.tabbar button').forEach(b => b.classList.toggle('on', b.dataset.t === tab));
+  document.getElementById('tabbar').style.display = top ? 'none' : 'flex';
+  document.getElementById('nav').style.display = top ? 'flex' : 'none';
+  document.getElementById('navBack').style.display = (!TG && top) ? 'block' : 'none';
+  if (TG) { top ? TG.BackButton.show() : TG.BackButton.hide(); }
+
+  let html;
+  if (!top) {
+    html = tab === 'markets' ? marketsView() : tab === 'positions' ? positionsView() : closedView();
+    if (TG) TG.MainButton.hide();
+  } else if (top.v === 'detail') {
+    const m = mk(top.mid);
+    document.getElementById('navTitle').textContent = m.question;
+    html = detailView(m);
+    if (TG) TG.MainButton.hide();
+  } else {
+    const m = mk(T.mid);
+    document.getElementById('navTitle').textContent = (T.side === 'buy' ? 'Buy ' : 'Sell ') + m.outcomes[T.i];
+    html = tradeView(m);
+  }
+  document.getElementById('app').innerHTML = html;
+  if (top && top.v === 'trade' && TG) {
+    TG.MainButton.setText(T.label);
+    T.can ? TG.MainButton.enable() : TG.MainButton.disable();
+    TG.MainButton.show();
+  }
+}
+
+function marketsView() {
+  const open = markets.filter(m => !isClosed(m));
+  return `<div class="large">BMarket</div>` +
+    `<div class="grp">` +
+      row(`<div class="m"><div class="t">Cash</div></div><div class="r strong">${fmtN(state.cash)} coins</div>`) +
+      row(`<div class="m"><div class="t">Positions value</div></div><div class="r strong">${fmtN(portfolio())} coins</div>`) +
+    `</div>` +
+    `<div class="sect">Open markets</div>` +
+    (open.length
+      ? `<div class="grp">${open.map(m => row(`<div class="m"><div class="t">${m.question}</div><div class="s">Closes ${fmt(m.closes)}</div></div>${CH}`, `openDetail('${m.id}')`)).join('')}</div>`
+      : `<div class="empty">No open markets</div>`);
+}
+
+function positionsView() {
+  const rows = [];
+  markets.forEach(m => {
+    if (m.result) return;
+    const h = hold(m), p = prices(qOf(m));
+    m.outcomes.forEach((o, i) => {
+      if (h[i] > 0) rows.push(row(
+        `<div class="m"><div class="t">${o}</div><div class="s">${m.question} · ${h[i]} share${h[i] > 1 ? 's' : ''}</div></div>` +
+        `<div class="r strong">${fmtN(h[i] * p[i] * 100)} coins</div>${CH}`,
+        `openTrade('${m.id}',${i},'sell')`));
+    });
+  });
+  return `<div class="large">Positions</div>` +
+    (rows.length ? `<div class="sect">Tap a position to sell</div><div class="grp">${rows.join('')}</div>`
+                 : `<div class="empty">You have no positions yet</div>`);
+}
+
+function closedView() {
+  const list = markets.filter(m => isClosed(m));
+  return `<div class="large">Closed</div>` +
+    (list.length
+      ? `<div class="grp">${list.map(m => row(`<div class="m"><div class="t">${m.question}</div><div class="s">${m.result ? 'Winner: ' + m.result : 'Awaiting result'}</div></div>`)).join('')}</div>`
+      : `<div class="empty">No closed markets yet</div>`);
+}
+
+function detailView(m) {
+  const p = prices(qOf(m)), h = hold(m);
+  return `<div class="sect" style="padding-top:16px">Closes ${fmt(m.closes)} · Choose an outcome</div>` +
+    `<div class="grp">${m.outcomes.map((o, i) => row(
+      `<div class="m"><div class="t">${o}</div>${h[i] > 0 ? `<div class="s">You hold ${h[i]} share${h[i] > 1 ? 's' : ''}</div>` : ''}</div>` +
+      `<div class="r strong">${(p[i] * 100).toFixed(0)}%</div>${CH}`,
+      `openTrade('${m.id}',${i},'buy')`)).join('')}</div>`;
+}
+
+function tradeView(m) {
+  const q = qOf(m), h = hold(m), p = prices(q), i = T.i, name = m.outcomes[i];
+  const seg = `<div class="seg"><button class="${T.side === 'buy' ? 'on' : ''}" onclick="setSide('buy')">Buy</button>` +
+              `<button class="${T.side === 'sell' ? 'on' : ''}" onclick="setSide('sell')">Sell</button></div>`;
+  const ctaHtml = () => TG ? '' : `<button class="cta ${T.side}" ${T.can ? '' : 'disabled'} onclick="confirmTrade()">${T.label}</button>`;
+
+  if (T.side === 'buy') {
+    const budget = parseInt(T.amt || '0', 10);
+    const x = sharesFor(q, i, budget);
+    const c = x > 0 ? Math.ceil(buyCost(q, i, x)) : 0;
+    const minOne = Math.ceil(buyCost(q, i, 1));
+    let err = '';
+    if (budget > state.cash) err = `You have ${fmtN(state.cash)} coins`;
+    else if (budget > 0 && x === 0) err = `Minimum is ${minOne} coins for one share`;
+    T.can = x > 0 && budget <= state.cash;
+    T.label = T.can ? `Buy ${x} share${x > 1 ? 's' : ''} for ${c} coins` : 'Enter an amount';
+    const chips = [10, 50, 100, 500].map(v => `<button class="chip ${budget === v ? 'on' : ''}" onclick="setAmt(${v})">${v}</button>`).join('') +
+      `<button class="chip ${budget === Math.floor(state.cash) && budget > 0 ? 'on' : ''}" onclick="setAmt(${Math.floor(state.cash)})">Max</button>`;
+    const keys = ['1','2','3','4','5','6','7','8','9','blank','0','del'].map(k =>
+      k === 'blank' ? '<span></span>' : k === 'del'
+        ? `<button class="key blank" onclick="press('del')">⌫</button>`
+        : `<button class="key" onclick="press('${k}')">${k}</button>`).join('');
+    return seg +
+      `<div class="sect" style="padding-top:4px">${name} · ${(p[i] * 100).toFixed(0)}% chance</div>` +
+      `<div class="amt">${budget ? fmtN(budget) : '0'}</div><div class="amtsub">coins</div>` +
+      `<div class="chips">${chips}</div>` +
+      `<div class="grp" style="margin-bottom:12px">` +
+        row(`<div class="m"><div class="t">You get</div></div><div class="r strong">${x} share${x === 1 ? '' : 's'}</div>`) +
+        row(`<div class="m"><div class="t">If it wins</div></div><div class="r strong">${x * 100} coins</div>`) +
+      `</div>` +
+      `<div class="err">${err}</div>` +
+      `<div class="pad">${keys}</div>` + ctaHtml();
+  }
+
+  // Sell: pick a share of your position
+  const held = h[i];
+  const sx = sellShares(held, T.pct);
+  const got = held > 0 ? Math.floor(sellProceeds(q, i, sx)) : 0;
+  T.can = held > 0;
+  T.label = T.can ? `Sell ${sx} share${sx > 1 ? 's' : ''} for ${got} coins` : 'Nothing to sell';
+  const chips = [25, 50, 100].map(v => `<button class="chip ${T.pct === v ? 'on' : ''}" onclick="setPct(${v})">${v}%</button>`).join('');
+  return seg +
+    `<div class="sect" style="padding-top:4px">${name} · you hold ${held} share${held === 1 ? '' : 's'}</div>` +
+    `<div class="amt">${T.pct}%</div><div class="amtsub">of your shares</div>` +
+    `<div class="chips">${chips}</div>` +
+    `<div class="grp" style="margin-bottom:12px">` +
+      row(`<div class="m"><div class="t">You sell</div></div><div class="r strong">${sx} share${sx === 1 ? '' : 's'}</div>`) +
+      row(`<div class="m"><div class="t">You receive</div></div><div class="r strong">${got} coins</div>`) +
+    `</div>` + ctaHtml();
+}
+
+function confirmTrade() {
+  if (!T || !T.can) return;
+  const m = mk(T.mid), q = qOf(m), h = hold(m), i = T.i;
+  if (T.side === 'buy') {
+    const x = sharesFor(q, i, parseInt(T.amt, 10));
+    state.cash -= Math.ceil(buyCost(q, i, x));
+    h[i] += x;
+    state.q[m.id] = qAfter(q, i, x);
+  } else {
+    const x = sellShares(h[i], T.pct);
+    state.cash += Math.floor(sellProceeds(q, i, x));
+    h[i] -= x;
+    state.q[m.id] = qAfter(q, i, -x);
+  }
+  save();
+  try { TG && TG.HapticFeedback.notificationOccurred('success'); } catch (e) {}
+  stack.pop();
+  render();
+}
+
+function reset() {
+  if (confirm('Reset all coins and positions?')) { localStorage.removeItem(KEY); state = load(); stack = []; render(); }
+}
+
+fetch('markets.json')
+  .then(r => r.json())
+  .then(d => { markets = d; settle(); render(); })
+  .catch(() => { document.getElementById('app').innerHTML = '<div class="empty">Could not load markets. Check that markets.json is in the same folder.</div>'; });
+</script>
+</body>
+</html>
