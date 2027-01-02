@@ -1,0 +1,2601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<title>BMarket Arcade</title>
+<style>
+  /* ==========================================================================
+     1. AUTHENTIC iOS TYPOGRAPHY & LIQUID GLASS DESIGN TOKENS
+     ========================================================================== */
+  @import url('https://fonts.cdnfonts.com/css/sf-pro-display');
+
+  :root {
+    --bg-1: #FF8C2A;
+    --bg-2: #E8550A;
+    --bg-3: #B83300;
+    --bg-4: #5C1800;
+
+    --glass: rgba(255, 255, 255, 0.14);
+    --glass-hi: rgba(255, 255, 255, 0.24);
+    --glass-dark: rgba(48, 12, 0, 0.28);
+    --border: rgba(255, 255, 255, 0.34);
+    --border-soft: rgba(255, 255, 255, 0.20);
+
+    --txt: #FFFFFF;
+    --sub: rgba(255, 245, 236, 0.84);
+    --accent-txt: #A82E00;
+    --gold: #FFD166;
+    --green: #34D399;
+    --red: #FF4D4F;
+
+    --shadow: 0 14px 36px rgba(48, 10, 0, 0.34);
+    --inset-hi: inset 0 1px 0 rgba(255, 255, 255, 0.40);
+    --ios-font: 'SF Pro Display', 'SF Pro Text', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    font-family: var(--ios-font);
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    font-family: var(--ios-font);
+  }
+
+  body {
+    color: var(--txt);
+    background-color: #B83300;
+    background-image:
+      radial-gradient(ellipse 85% 45% at 88% 12%, rgba(255, 206, 107, 0.46) 0%, transparent 58%),
+      radial-gradient(ellipse 75% 50% at 12% 48%, rgba(255, 138, 38, 0.42) 0%, transparent 60%),
+      radial-gradient(ellipse 90% 42% at 80% 84%, rgba(255, 110, 20, 0.34) 0%, transparent 58%),
+      linear-gradient(165deg, var(--bg-1) 0%, var(--bg-2) 28%, var(--bg-3) 65%, var(--bg-4) 100%);
+    background-attachment: fixed;
+    padding-bottom: calc(104px + env(safe-area-inset-bottom));
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  button, input {
+    font-family: var(--ios-font);
+  }
+
+  /* Tabular numerals for all counters, stats, and currency */
+  .num, .coin-pill, .streak-pill, .rank-stats b, .dnum, .dstat b,
+  .stat-box b, .lb-rank, .lb-pts, .tmult, .sbar b, .bet-input {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .wrap {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 440px;
+    margin: 0 auto;
+    padding: 14px 16px 24px;
+  }
+
+  /* Views */
+  .view { display: none; }
+  .view.active {
+    display: block;
+    animation: fadeUp 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Liquid Glass Surface */
+  .glass {
+    background: var(--glass);
+    border: 1px solid var(--border);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    border-radius: 26px;
+    box-shadow: var(--shadow), var(--inset-hi);
+  }
+  .panel {
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+
+  /* ==========================================================================
+     2. TOP BAR, LANGUAGE PILL & COIN PILL
+     ========================================================================== */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 12px 9px 14px;
+    margin-bottom: 14px;
+    border-radius: 999px;
+    gap: 8px;
+  }
+  .brand {
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .brand-title {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .brand-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    box-shadow: 0 0 12px rgba(255, 255, 255, 0.95);
+    flex-shrink: 0;
+  }
+  .top-right {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-shrink: 0;
+  }
+  .streak-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 13px;
+    font-weight: 800;
+    color: #FFF;
+  }
+  .lang-pill {
+    border: 1px solid rgba(255, 255, 255, 0.34);
+    background: rgba(255, 255, 255, 0.16);
+    color: #FFFFFF;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+    padding: 6px 9px;
+    border-radius: 999px;
+    cursor: pointer;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    transition: transform 0.12s ease, background 0.12s ease;
+  }
+  .lang-pill:active {
+    transform: scale(0.93);
+    background: rgba(255, 255, 255, 0.28);
+  }
+  .coin-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px 5px 7px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.30);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    font-size: 14px;
+    font-weight: 800;
+  }
+  .coin-ic {
+    width: 19px;
+    height: 19px;
+    border-radius: 50%;
+    background: linear-gradient(145deg, #FFF099 0%, #FFD166 48%, #D98A00 100%);
+    color: #6B3400;
+    font-size: 11px;
+    font-weight: 900;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 10px rgba(255, 209, 102, 0.72), inset 0 1px 1px rgba(255, 255, 255, 0.75);
+  }
+  .rank-pill {
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.30);
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--gold);
+  }
+  .back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 7px 13px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.16);
+    color: #FFF;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.12s ease, background 0.12s ease;
+  }
+  .back-btn:active { transform: scale(0.95); background: var(--glass-hi); }
+
+  /* ==========================================================================
+     3. RANK HERO CARD & DYNAMIC SVG CREST
+     ========================================================================== */
+  .rank-hero {
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+  .rank-hero-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 11px;
+  }
+  .rank-main {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .crest-wrap {
+    width: 60px;
+    height: 60px;
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.24), rgba(0, 0, 0, 0.18));
+    border: 1px solid rgba(255, 255, 255, 0.38);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.50), 0 8px 18px rgba(0, 0, 0, 0.24);
+  }
+  .crest-wrap svg {
+    width: 44px;
+    height: 44px;
+    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.35));
+  }
+  .rank-info {
+    flex: 1;
+    min-width: 0;
+  }
+  .lbl {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--sub);
+    letter-spacing: 0.3px;
+  }
+  .rank-name {
+    font-size: 25px;
+    font-weight: 800;
+    letter-spacing: -0.6px;
+    line-height: 1.12;
+    margin-top: 2px;
+    text-shadow: 0 3px 12px rgba(0, 0, 0, 0.22);
+  }
+  .vdiv {
+    width: 1px;
+    height: 46px;
+    background: rgba(255, 255, 255, 0.28);
+    flex-shrink: 0;
+  }
+  .rank-stats {
+    font-size: 12px;
+    color: var(--sub);
+    line-height: 1.6;
+    min-width: 116px;
+  }
+  .rank-stats b {
+    color: #FFF;
+    font-weight: 800;
+  }
+
+  /* Progress Bar */
+  .prog-track {
+    height: 6px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.24);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    margin: 13px 0 11px;
+    overflow: hidden;
+  }
+  .prog-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #FFD166 0%, #FFFFFF 100%);
+    box-shadow: 0 0 10px rgba(255, 209, 102, 0.85);
+    width: 0%;
+    transition: width 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .rank-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    padding: 9px 12px;
+    border-radius: 999px;
+    background: var(--glass-dark);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--sub);
+    gap: 6px;
+  }
+  .rank-foot b { color: var(--gold); }
+  .foot-div {
+    width: 1px;
+    height: 14px;
+    background: rgba(255, 255, 255, 0.24);
+    flex-shrink: 0;
+  }
+
+  /* View Ranks Buttons */
+  .view-ranks-btn {
+    border: 1px solid rgba(255, 255, 255, 0.38);
+    background: rgba(255, 255, 255, 0.18);
+    color: #FFFFFF;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 6px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.40);
+    transition: transform 0.12s ease, background 0.12s ease;
+    white-space: nowrap;
+  }
+  .view-ranks-btn:active {
+    transform: scale(0.95);
+    background: rgba(255, 255, 255, 0.28);
+  }
+  .view-ranks-wide {
+    width: 100%;
+    justify-content: center;
+    padding: 13px 16px;
+    font-size: 14px;
+    margin-bottom: 12px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.18);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    box-shadow: var(--shadow), var(--inset-hi);
+  }
+
+  /* ==========================================================================
+     4. FROST RESCUE BANNER (< 20 COINS ONLY)
+     ========================================================================== */
+  .rescue-bar {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 13px 15px;
+    margin-bottom: 14px;
+    border-radius: 22px;
+    background: linear-gradient(135deg, rgba(255, 209, 102, 0.26), rgba(255, 140, 42, 0.24));
+    border: 1px solid rgba(255, 209, 102, 0.62);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+  }
+  .rescue-bar.show { display: flex; }
+  .rescue-txt {
+    font-size: 12px;
+    color: var(--sub);
+    line-height: 1.35;
+  }
+  .rescue-txt b {
+    display: block;
+    font-size: 14px;
+    color: #FFF;
+    margin-bottom: 2px;
+  }
+  .rescue-btn {
+    border: 0;
+    border-radius: 14px;
+    padding: 10px 14px;
+    font-size: 13px;
+    font-weight: 800;
+    background: #FFFFFF;
+    color: var(--accent-txt);
+    cursor: pointer;
+    white-space: nowrap;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
+    transition: transform 0.12s ease;
+  }
+  .rescue-btn:active { transform: scale(0.95); }
+
+  /* ==========================================================================
+     5. ARCADE SECTION & GAME CARDS
+     ========================================================================== */
+  .sect {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -0.4px;
+    margin: 16px 4px 11px;
+  }
+  .sect::before {
+    content: "";
+    width: 4px;
+    height: 18px;
+    border-radius: 4px;
+    background: var(--gold);
+    box-shadow: 0 0 8px rgba(255, 209, 102, 0.75);
+  }
+
+  .game-card {
+    width: 100%;
+    text-align: left;
+    color: #FFF;
+    padding: 13px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    margin-bottom: 11px;
+    border-radius: 999px;
+    transition: transform 0.14s ease, background 0.14s ease;
+  }
+  .game-card:active {
+    transform: scale(0.975);
+    background: var(--glass-hi);
+  }
+  .game-ic {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 25px;
+    flex-shrink: 0;
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.30), rgba(255, 255, 255, 0.08));
+    border: 1px solid rgba(255, 255, 255, 0.38);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.52);
+  }
+  .game-name {
+    font-size: 17px;
+    font-weight: 800;
+    min-width: 96px;
+    letter-spacing: -0.35px;
+  }
+  .game-div {
+    width: 1px;
+    height: 30px;
+    background: rgba(255, 255, 255, 0.26);
+    flex-shrink: 0;
+  }
+  .game-desc {
+    flex: 1;
+    font-size: 12px;
+    color: var(--sub);
+    line-height: 1.32;
+  }
+  .chev {
+    font-size: 22px;
+    opacity: 0.80;
+    font-weight: 700;
+    margin-left: 2px;
+  }
+
+  /* ==========================================================================
+     6. FLOATING BOTTOM NAVIGATION DOCK
+     ========================================================================== */
+  .tabbar {
+    position: fixed;
+    left: 16px;
+    right: 16px;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    max-width: 408px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    padding: 6px;
+    border-radius: 30px;
+    background: rgba(108, 30, 0, 0.54);
+    border: 1px solid var(--border);
+    backdrop-filter: blur(26px);
+    -webkit-backdrop-filter: blur(26px);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+    z-index: 20;
+  }
+  .tabbar.hidden { display: none; }
+  .tabbar button {
+    flex: 1;
+    position: relative;
+    border: 0;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 8px 0 11px;
+    border-radius: 22px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+    transition: color 0.15s ease, background 0.15s ease;
+  }
+  .tabbar button .ti {
+    font-size: 20px;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .tabbar button.on {
+    color: #FFFFFF;
+    background: rgba(255, 255, 255, 0.15);
+  }
+  .tabbar button.on::after {
+    content: "";
+    position: absolute;
+    bottom: 3px;
+    width: 38px;
+    height: 3.5px;
+    border-radius: 999px;
+    background: var(--gold);
+    box-shadow: 0 0 10px rgba(255, 209, 102, 0.95);
+  }
+  .tab-sep {
+    width: 1px;
+    height: 26px;
+    background: rgba(255, 255, 255, 0.22);
+    flex-shrink: 0;
+  }
+
+  /* ==========================================================================
+     7. SHARED GAME CONTROLS
+     ========================================================================== */
+  .sbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--sub);
+    margin-bottom: 10px;
+  }
+  .sbar b { color: #FFF; }
+  .bet-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .bet-input {
+    flex: 1;
+    min-width: 84px;
+    border: 1px solid var(--border);
+    background: rgba(0, 0, 0, 0.24);
+    color: #FFF;
+    font-size: 17px;
+    font-weight: 800;
+    padding: 10px 12px;
+    border-radius: 14px;
+    outline: none;
+  }
+  .bet-input:focus { border-color: var(--gold); }
+  .chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .chip {
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.14);
+    color: #FFF;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 8px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: transform 0.1s ease, background 0.12s ease;
+  }
+  .chip:active { transform: scale(0.93); }
+  .chip.on {
+    background: #FFFFFF;
+    color: var(--accent-txt);
+    border-color: #FFFFFF;
+  }
+  .cta {
+    width: 100%;
+    border: 0;
+    border-radius: 18px;
+    padding: 14px;
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--accent-txt);
+    background: linear-gradient(180deg, #FFFFFF 0%, #FFE4D4 100%);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.24);
+    cursor: pointer;
+    margin-top: 4px;
+    transition: transform 0.12s ease;
+  }
+  .cta.cash {
+    background: linear-gradient(180deg, #63F5BC 0%, #24C98D 100%);
+    color: #053825;
+  }
+  .cta:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .cta:active:not(:disabled) { transform: scale(0.98); }
+
+  /* ==========================================================================
+     8. MINI-GAME 1: FROST VAULT (10x5)
+     ========================================================================== */
+  .tower {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 6px;
+  }
+  .trow {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .tmult {
+    width: 44px;
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--sub);
+    text-align: right;
+    flex-shrink: 0;
+  }
+  .trow.act .tmult { color: var(--gold); }
+  .tcells {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+  }
+  .tile {
+    height: 36px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(255, 255, 255, 0.10);
+    color: #FFF;
+    font-size: 16px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    cursor: default;
+    transition: transform 0.12s ease, background 0.15s ease;
+  }
+  .trow.act .tile {
+    background: rgba(255, 255, 255, 0.28);
+    border-color: rgba(255, 255, 255, 0.78);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    cursor: pointer;
+  }
+  .trow.act .tile:active { transform: scale(0.91); }
+  .tile.safe, .mcell.safe {
+    background: rgba(52, 211, 153, 0.38) !important;
+    border-color: #6EE7B7 !important;
+  }
+  .tile.trap, .mcell.bomb {
+    background: rgba(255, 77, 79, 0.45) !important;
+    border-color: #FF9494 !important;
+  }
+  .tile.dim { opacity: 0.38; }
+
+  /* ==========================================================================
+     9. MINI-GAME 2: MINES (5x5)
+     ========================================================================== */
+  .mgrid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+  }
+  .mcell {
+    height: 52px;
+    border-radius: 13px;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    background: rgba(255, 255, 255, 0.16);
+    color: #FFF;
+    font-size: 21px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    transition: transform 0.12s ease, background 0.15s ease;
+  }
+  .mcell:active:not(:disabled) { transform: scale(0.91); }
+  .mcell:disabled { cursor: default; }
+
+  /* ==========================================================================
+     10. MINI-GAME 3: DICE ROLL
+     ========================================================================== */
+  .dstage {
+    text-align: center;
+    padding: 20px 12px;
+    border-radius: 20px;
+    background: rgba(0, 0, 0, 0.22);
+    border: 1px solid var(--border-soft);
+    margin-bottom: 12px;
+  }
+  .dnum {
+    font-size: 56px;
+    font-weight: 800;
+    letter-spacing: -2px;
+    line-height: 1;
+    text-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+  }
+  .dres {
+    font-size: 13px;
+    font-weight: 700;
+    margin-top: 8px;
+    min-height: 18px;
+  }
+  .dres.win { color: var(--green); }
+  .dres.lose { color: #FFB3B3; }
+  .seg {
+    display: flex;
+    background: rgba(0, 0, 0, 0.22);
+    border: 1px solid var(--border-soft);
+    border-radius: 14px;
+    padding: 3px;
+    margin-bottom: 10px;
+  }
+  .seg button {
+    flex: 1;
+    border: 0;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.78);
+    font-size: 13px;
+    font-weight: 700;
+    padding: 9px 0;
+    border-radius: 11px;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  .seg button.on {
+    background: #FFFFFF;
+    color: var(--accent-txt);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+  }
+  input[type=range] {
+    width: 100%;
+    margin: 10px 0 12px;
+    accent-color: #FFD166;
+  }
+  .dstats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    text-align: center;
+  }
+  .dstat {
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 14px;
+    padding: 10px 4px;
+  }
+  .dstat small {
+    display: block;
+    font-size: 10px;
+    color: var(--sub);
+    text-transform: uppercase;
+    margin-bottom: 2px;
+  }
+  .dstat b { font-size: 15px; }
+
+  /* ==========================================================================
+     11. LEADERBOARD & PROFILE
+     ========================================================================== */
+  .lb-row {
+    display: flex;
+    align-items: center;
+    padding: 14px 16px;
+    gap: 10px;
+  }
+  .lb-row.me {
+    background: rgba(255, 255, 255, 0.16);
+    border-radius: 22px;
+  }
+  .lb-rank {
+    width: 30px;
+    font-weight: 800;
+    font-size: 15px;
+    color: var(--gold);
+    text-align: center;
+    flex-shrink: 0;
+  }
+  .lb-info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .lb-name {
+    font-weight: 800;
+    font-size: 15px;
+  }
+  .tier-badge {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.24);
+    border: 1px solid rgba(255, 255, 255, 0.26);
+    color: var(--gold);
+  }
+  .lb-pts {
+    font-weight: 800;
+    font-size: 15px;
+    white-space: nowrap;
+  }
+  .empty-note {
+    text-align: center;
+    padding: 14px 16px;
+    font-size: 12px;
+    color: var(--sub);
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    line-height: 1.4;
+  }
+
+  .prof-hero {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+  .avatar {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: linear-gradient(145deg, #FFE47A, #E8550A);
+    border: 2px solid rgba(255, 255, 255, 0.65);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    font-weight: 800;
+    color: #FFF;
+    flex-shrink: 0;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.24);
+  }
+  .prof-meta { flex: 1; min-width: 0; }
+  .prof-name-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .prof-name-input {
+    width: 100%;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    color: #FFFFFF;
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -0.4px;
+    padding: 2px 6px;
+    margin-left: -6px;
+    outline: none;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+  .prof-name-input:focus {
+    background: rgba(0, 0, 0, 0.24);
+    border-color: var(--gold);
+  }
+  .prof-meta p {
+    margin: 3px 0 0;
+    font-size: 13px;
+    color: var(--sub);
+    font-weight: 600;
+  }
+
+  .stat-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .stat-box {
+    padding: 15px;
+    border-radius: 22px;
+  }
+  .stat-box small {
+    font-size: 12px;
+    color: var(--sub);
+    display: block;
+    margin-bottom: 4px;
+  }
+  .stat-box b {
+    font-size: 22px;
+    font-weight: 800;
+  }
+
+  /* ==========================================================================
+     12. SLIDE-UP RANK LADDER MODAL
+     ========================================================================== */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(25, 6, 0, 0.56);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    z-index: 55;
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.22s ease;
+  }
+  .modal-backdrop.show {
+    display: flex;
+    opacity: 1;
+  }
+  .modal-sheet {
+    width: 100%;
+    max-width: 440px;
+    max-height: 85vh;
+    background: linear-gradient(175deg, rgba(210, 82, 18, 0.94) 0%, rgba(112, 32, 0, 0.97) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.36);
+    border-bottom: 0;
+    border-radius: 30px 30px 0 0;
+    backdrop-filter: blur(28px);
+    -webkit-backdrop-filter: blur(28px);
+    box-shadow: 0 -14px 42px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.42);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transform: translateY(28px);
+    transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .modal-backdrop.show .modal-sheet { transform: translateY(0); }
+  .modal-handle {
+    width: 40px;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.36);
+    margin: 10px auto 4px;
+    flex-shrink: 0;
+  }
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 18px 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+    flex-shrink: 0;
+  }
+  .modal-title {
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -0.4px;
+  }
+  .modal-sub {
+    font-size: 11px;
+    color: var(--sub);
+    margin-top: 2px;
+  }
+  .modal-close {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.30);
+    background: rgba(255, 255, 255, 0.14);
+    color: #FFFFFF;
+    font-size: 20px;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .modal-close:active {
+    transform: scale(0.92);
+    background: rgba(255, 255, 255, 0.26);
+  }
+  .modal-body {
+    overflow-y: auto;
+    padding: 12px 16px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .ladder-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 13px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.10);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+  }
+  .ladder-row.is-current {
+    background: rgba(255, 255, 255, 0.20);
+    border-color: var(--gold);
+    box-shadow: 0 0 18px rgba(255, 209, 102, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.44);
+  }
+  .ladder-row.is-unlocked {
+    background: rgba(52, 211, 153, 0.12);
+    border-color: rgba(110, 231, 183, 0.34);
+  }
+  .ladder-crest {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    background: rgba(0, 0, 0, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .ladder-crest svg {
+    width: 34px;
+    height: 34px;
+  }
+  .ladder-mid {
+    flex: 1;
+    min-width: 0;
+  }
+  .ladder-name {
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: -0.2px;
+  }
+  .ladder-req {
+    font-size: 11px;
+    color: var(--sub);
+    margin-top: 2px;
+  }
+  .ladder-prog {
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.26);
+    margin-top: 7px;
+    overflow: hidden;
+  }
+  .ladder-prog-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #FFD166, #FFFFFF);
+  }
+  .ladder-badge {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .badge-unlocked {
+    background: rgba(52, 211, 153, 0.24);
+    border: 1px solid rgba(110, 231, 183, 0.55);
+    color: #D1FAE5;
+  }
+  .badge-current {
+    background: var(--gold);
+    color: #5C2800;
+  }
+  .badge-locked {
+    background: rgba(0, 0, 0, 0.26);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    color: var(--sub);
+  }
+
+  /* ==========================================================================
+     13. TOAST NOTIFICATION
+     ========================================================================== */
+  .toast {
+    position: fixed;
+    top: 14px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-90px);
+    background: rgba(255, 255, 255, 0.96);
+    color: var(--accent-txt);
+    font-weight: 800;
+    font-size: 13px;
+    padding: 10px 18px;
+    border-radius: 999px;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.32);
+    transition: transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+    z-index: 60;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="wrap">
+
+  <!-- VIEW 1: GAMES HUB -->
+  <section class="view active" id="v-games">
+    <div class="glass topbar">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span class="brand-title">BMarket</span>
+      </div>
+      <div class="top-right">
+        <div class="streak-pill" title="Streak">
+          <span>&#x1F525;</span><span class="js-daily">1</span>
+        </div>
+        <button class="lang-pill js-lang-cycle" type="button" aria-label="Switch language">EN</button>
+        <div class="coin-pill">
+          <span class="coin-ic">S</span>
+          <span class="js-coins">250</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="glass rank-hero">
+      <div class="rank-hero-top">
+        <div class="lbl" data-i18n="rankProgress">RANK PROGRESS</div>
+        <button class="view-ranks-btn js-open-ranks" type="button">
+          <span data-i18n="viewRanks">View Ranks</span> &rsaquo;
+        </button>
+      </div>
+      <div class="rank-main">
+        <div class="crest-wrap js-crest"></div>
+        <div class="rank-info">
+          <div class="lbl" data-i18n="currentRank">Current rank</div>
+          <div class="rank-name js-tier-name">Bronze</div>
+        </div>
+        <div class="vdiv"></div>
+        <div class="rank-stats">
+          <div><span data-i18n="winCount">Win count</span> - <b class="js-points">0</b></div>
+          <div class="js-next-line"></div>
+        </div>
+      </div>
+      <div class="prog-track">
+        <div class="prog-fill js-prog"></div>
+      </div>
+      <div class="rank-foot">
+        <span>&#x1F3C6; <span id="hub-best-wrap"></span></span>
+        <span class="foot-div"></span>
+        <span id="hub-daily-wrap"></span>
+      </div>
+    </div>
+
+    <div class="rescue-bar" id="rescue-bar">
+      <div class="rescue-txt">
+        <b data-i18n="rescueUnlocked">Frost Rescue Unlocked</b>
+        <span data-i18n="rescueBannerDesc">Low balance bailout (+100 coins · 0 rank pts)</span>
+      </div>
+      <button class="rescue-btn js-claim-rescue" type="button" data-i18n="claim100">+100 Coins</button>
+    </div>
+
+    <div class="sect" data-i18n="arcade">Arcade</div>
+
+    <button class="glass game-card" id="open-vault" type="button">
+      <div class="game-ic">&#x1F48E;</div>
+      <div class="game-name" data-i18n="frostVault">Frost Vault</div>
+      <div class="game-div"></div>
+      <div class="game-desc" data-i18n="vaultDesc">10-row crystal climb, dodge cracked traps</div>
+      <div class="chev">&rsaquo;</div>
+    </button>
+
+    <button class="glass game-card" id="open-mines" type="button">
+      <div class="game-ic">&#x1F4A3;</div>
+      <div class="game-name" data-i18n="mines">Mines</div>
+      <div class="game-div"></div>
+      <div class="game-desc" data-i18n="minesDesc">5×5 grid, avoid bombs</div>
+      <div class="chev">&rsaquo;</div>
+    </button>
+
+    <button class="glass game-card" id="open-dice" type="button">
+      <div class="game-ic">&#x1F3B2;</div>
+      <div class="game-name" data-i18n="diceRoll">Dice Roll</div>
+      <div class="game-div"></div>
+      <div class="game-desc" data-i18n="diceDesc">over/under slider</div>
+      <div class="chev">&rsaquo;</div>
+    </button>
+  </section>
+
+  <!-- VIEW 2: LEADERBOARD -->
+  <section class="view" id="v-board">
+    <div class="glass topbar">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span class="brand-title" data-i18n="leaderboard">Leaderboard</span>
+      </div>
+      <div class="top-right">
+        <button class="lang-pill js-lang-cycle" type="button" aria-label="Switch language">EN</button>
+        <div class="rank-pill">#1</div>
+      </div>
+    </div>
+
+    <div class="glass rank-hero">
+      <div class="rank-hero-top">
+        <div class="lbl" data-i18n="tierLadder">TIER LADDER</div>
+        <button class="view-ranks-btn js-open-ranks" type="button">
+          <span data-i18n="viewRanks">View Ranks</span> &rsaquo;
+        </button>
+      </div>
+      <div class="rank-main">
+        <div class="crest-wrap js-crest"></div>
+        <div class="rank-info">
+          <div class="lbl" data-i18n="yourRank">Your Rank</div>
+          <div class="rank-name js-tier-name">Bronze</div>
+        </div>
+        <div class="vdiv"></div>
+        <div class="rank-stats">
+          <div><span data-i18n="pointsLabel">Points</span> - <b class="js-points">0</b></div>
+          <div class="js-next-line"></div>
+        </div>
+      </div>
+      <div class="prog-track" style="margin-bottom:0">
+        <div class="prog-fill js-prog"></div>
+      </div>
+    </div>
+
+    <div class="sect" data-i18n="rankings">Rankings</div>
+    <div class="glass" id="lb-container">
+      <div id="lb-list"></div>
+      <div class="empty-note" data-i18n="lbEmpty">Global rankings will appear here once connected to the server.</div>
+    </div>
+  </section>
+
+  <!-- VIEW 3: PROFILE -->
+  <section class="view" id="v-profile">
+    <div class="glass topbar">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span class="brand-title" data-i18n="profile">Profile</span>
+      </div>
+      <div class="top-right">
+        <button class="lang-pill js-lang-cycle" type="button" aria-label="Switch language">EN</button>
+        <div class="coin-pill">
+          <span class="coin-ic">S</span>
+          <span class="js-coins">250</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="glass prof-hero">
+      <div class="avatar" id="prof-avatar">P</div>
+      <div class="prof-meta">
+        <div class="prof-name-row">
+          <input class="prof-name-input" id="prof-name-input" type="text" maxlength="20" aria-label="Player Name">
+        </div>
+        <p id="prof-sub"></p>
+      </div>
+      <div class="crest-wrap js-crest" style="width:50px;height:50px;border-radius:15px"></div>
+    </div>
+
+    <button class="view-ranks-btn view-ranks-wide js-open-ranks" type="button">
+      &#x1F3C5; <span data-i18n="viewRanks">View Ranks</span> &rsaquo;
+    </button>
+
+    <div class="glass panel">
+      <div class="lbl" style="margin-bottom:8px" data-i18n="language">LANGUAGE</div>
+      <div class="seg" style="margin-bottom:0" id="lang-seg">
+        <button type="button" data-lang="en">Eng</button>
+        <button type="button" data-lang="ru">Rus</button>
+        <button type="button" data-lang="uz">Uzb</button>
+      </div>
+    </div>
+
+    <div class="stat-grid">
+      <div class="glass stat-box"><small data-i18n="totalRuns">Total Runs</small><b id="st-runs">0</b></div>
+      <div class="glass stat-box"><small data-i18n="winRate">Win Rate</small><b id="st-wr">0%</b></div>
+      <div class="glass stat-box"><small data-i18n="bestWinStreak">Best Win Streak</small><b id="st-best-streak">0</b></div>
+      <div class="glass stat-box"><small data-i18n="maxVaultRow">Max Vault Row</small><b id="st-vault">0/10</b></div>
+    </div>
+
+    <div class="sect" data-i18n="frostRescue">Frost Rescue</div>
+    <div class="glass panel">
+      <div style="font-weight:800;font-size:15px;margin-bottom:5px" data-i18n="bankrollProtection">Bankroll Protection</div>
+      <div style="font-size:13px;color:var(--sub);line-height:1.45;margin-bottom:14px" data-i18n="rescueRuleDesc">
+        If your coin balance drops under 20 coins, claim a free +100 coin Frost Rescue. Rescue coins strictly restore your bankroll and never award rank points.
+      </div>
+      <button class="cta cash js-claim-rescue" id="prof-rescue-btn" type="button" disabled data-i18n="claimRescueBtn">Claim +100 Rescue Coins</button>
+    </div>
+  </section>
+
+  <!-- GAME 1: FROST VAULT -->
+  <section class="view" id="v-vault">
+    <div class="glass topbar">
+      <button class="back-btn" id="v-back" type="button">&lsaquo; <span data-i18n="games">Games</span></button>
+      <div class="top-right">
+        <button class="lang-pill js-lang-cycle" type="button">EN</button>
+        <div class="coin-pill">
+          <span class="coin-ic">S</span>
+          <span class="js-coins">250</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="glass panel">
+      <div class="sbar">
+        <span><span data-i18n="rowLabel">Row</span> <b id="v-row">0/10</b></span>
+        <span><span data-i18n="currentLabel">Current</span> <b id="v-cur">-</b></span>
+      </div>
+      <div class="tower" id="v-tower"></div>
+    </div>
+
+    <div class="glass panel">
+      <div id="v-setup">
+        <div class="bet-row">
+          <input class="bet-input" id="v-bet" type="number" min="1" value="25">
+          <div class="chip-row">
+            <button class="chip" data-vbet="10" type="button">10</button>
+            <button class="chip" data-vbet="25" type="button">25</button>
+            <button class="chip" data-vbet="50" type="button">50</button>
+            <button class="chip" data-vbet="max" type="button" data-i18n="max">MAX</button>
+          </div>
+        </div>
+        <button class="cta" id="v-start" type="button" data-i18n="startClimb">Start Climb</button>
+      </div>
+      <div id="v-play" style="display:none">
+        <button class="cta cash" id="v-cash" type="button" disabled></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- GAME 2: MINES -->
+  <section class="view" id="v-mines">
+    <div class="glass topbar">
+      <button class="back-btn" id="m-back" type="button">&lsaquo; <span data-i18n="games">Games</span></button>
+      <div class="top-right">
+        <button class="lang-pill js-lang-cycle" type="button">EN</button>
+        <div class="coin-pill">
+          <span class="coin-ic">S</span>
+          <span class="js-coins">250</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="glass panel">
+      <div class="sbar">
+        <span><span data-i18n="safeLabel">Safe</span> <b id="m-safe">0/20</b></span>
+        <span id="m-right"></span>
+      </div>
+      <div class="mgrid" id="m-grid"></div>
+    </div>
+
+    <div class="glass panel">
+      <div id="m-setup">
+        <div class="lbl" style="margin-bottom:6px" data-i18n="bombsUpper">BOMBS</div>
+        <div class="chip-row" style="margin-bottom:10px">
+          <button class="chip" data-mbomb="3" type="button">3</button>
+          <button class="chip on" data-mbomb="5" type="button">5</button>
+          <button class="chip" data-mbomb="10" type="button">10</button>
+          <button class="chip" data-mbomb="15" type="button">15</button>
+        </div>
+        <div class="bet-row">
+          <input class="bet-input" id="m-bet" type="number" min="1" value="25">
+          <div class="chip-row">
+            <button class="chip" data-mbet="10" type="button">10</button>
+            <button class="chip" data-mbet="25" type="button">25</button>
+            <button class="chip" data-mbet="50" type="button">50</button>
+            <button class="chip" data-mbet="max" type="button" data-i18n="max">MAX</button>
+          </div>
+        </div>
+        <button class="cta" id="m-start" type="button" data-i18n="startMines">Start Mines</button>
+      </div>
+      <div id="m-play" style="display:none">
+        <button class="cta cash" id="m-cash" type="button" disabled></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- GAME 3: DICE ROLL -->
+  <section class="view" id="v-dice">
+    <div class="glass topbar">
+      <button class="back-btn" id="d-back" type="button">&lsaquo; <span data-i18n="games">Games</span></button>
+      <div class="top-right">
+        <button class="lang-pill js-lang-cycle" type="button">EN</button>
+        <div class="coin-pill">
+          <span class="coin-ic">S</span>
+          <span class="js-coins">250</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="glass panel">
+      <div class="dstage">
+        <div class="dnum" id="d-num">50</div>
+        <div class="dres" id="d-res" data-i18n="diceHint">Pick Over or Under and roll</div>
+      </div>
+
+      <div class="seg">
+        <button id="d-under" type="button"><span data-i18n="rollUnder">Roll Under</span> <span id="d-t1">50</span></button>
+        <button class="on" id="d-over" type="button"><span data-i18n="rollOver">Roll Over</span> <span id="d-t2">50</span></button>
+      </div>
+
+      <input id="d-slider" type="range" min="5" max="95" value="50">
+
+      <div class="dstats">
+        <div class="dstat"><small data-i18n="winChance">Win Chance</small><b id="d-chance">50%</b></div>
+        <div class="dstat"><small data-i18n="multiplier">Multiplier</small><b id="d-mult">1.96&times;</b></div>
+        <div class="dstat"><small data-i18n="payout">Payout</small><b id="d-pay">49</b></div>
+      </div>
+    </div>
+
+    <div class="glass panel">
+      <div class="bet-row">
+        <input class="bet-input" id="d-bet" type="number" min="1" value="25">
+        <div class="chip-row">
+          <button class="chip" data-dbet="10" type="button">10</button>
+          <button class="chip" data-dbet="25" type="button">25</button>
+          <button class="chip" data-dbet="50" type="button">50</button>
+          <button class="chip" data-dbet="max" type="button" data-i18n="max">MAX</button>
+        </div>
+      </div>
+      <button class="cta" id="d-roll" type="button" data-i18n="rollDice">Roll Dice</button>
+    </div>
+  </section>
+
+</div>
+
+<!-- FLOATING BOTTOM NAVIGATION DOCK -->
+<nav class="tabbar" id="tabbar" aria-label="Main Navigation">
+  <button class="on" data-tab="v-games" type="button">
+    <span class="ti">&#x1F3AE;</span>
+    <span data-i18n="games">Games</span>
+  </button>
+  <span class="tab-sep"></span>
+  <button data-tab="v-board" type="button">
+    <span class="ti">&#x1F3C6;</span>
+    <span data-i18n="leaderboard">Leaderboard</span>
+  </button>
+  <span class="tab-sep"></span>
+  <button data-tab="v-profile" type="button">
+    <span class="ti">&#x1F464;</span>
+    <span data-i18n="profile">Profile</span>
+  </button>
+</nav>
+
+<!-- SLIDE-UP RANK LADDER MODAL -->
+<div class="modal-backdrop" id="ranks-modal" role="dialog" aria-modal="true" aria-labelledby="ranks-modal-title">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-head">
+      <div>
+        <div class="modal-title" id="ranks-modal-title" data-i18n="rankLadder">Rank Ladder</div>
+        <div class="modal-sub" data-i18n="rankLadderSub">Every win +1 pt · Every loss -1 pt (min 0)</div>
+      </div>
+      <button class="modal-close" id="ranks-close" type="button" aria-label="Close">&times;</button>
+    </div>
+    <div class="modal-body" id="ranks-list"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ==========================================================================
+     1. I18N DICTIONARY (ENGLISH, RUSSIAN, UZBEK)
+     ========================================================================== */
+  var I18N = {
+    en: {
+      code: 'EN',
+      games: 'Games',
+      leaderboard: 'Leaderboard',
+      profile: 'Profile',
+      rankProgress: 'RANK PROGRESS',
+      tierLadder: 'TIER LADDER',
+      viewRanks: 'View Ranks',
+      currentRank: 'Current rank',
+      yourRank: 'Your Rank',
+      winCount: 'Win count',
+      pointsLabel: 'Points',
+      leftToNext: 'Left to next rank',
+      maxRank: 'Max Rank',
+      bestWinStreakFoot: 'Best: {n} win streak',
+      streakDays: 'Streak {n} {unit}',
+      day1: 'day',
+      days: 'days',
+      rescueUnlocked: 'Frost Rescue Unlocked',
+      rescueBannerDesc: 'Low balance bailout (+100 coins · 0 rank pts)',
+      claim100: '+100 Coins',
+      arcade: 'Arcade',
+      frostVault: 'Frost Vault',
+      vaultDesc: '10-row crystal climb, dodge cracked traps',
+      mines: 'Mines',
+      minesDesc: '5×5 grid, avoid bombs',
+      diceRoll: 'Dice Roll',
+      diceDesc: 'over/under slider',
+      rankings: 'Rankings',
+      lbEmpty: 'Global rankings will appear here once connected to the server.',
+      ptsShort: 'pts',
+      rankPrefix: 'Rank',
+      language: 'LANGUAGE',
+      totalRuns: 'Total Runs',
+      winRate: 'Win Rate',
+      bestWinStreak: 'Best Win Streak',
+      maxVaultRow: 'Max Vault Row',
+      frostRescue: 'Frost Rescue',
+      bankrollProtection: 'Bankroll Protection',
+      rescueRuleDesc: 'If your coin balance drops under 20 coins, claim a free +100 coin Frost Rescue. Rescue coins strictly restore your bankroll and never award rank points.',
+      claimRescueBtn: 'Claim +100 Rescue Coins',
+      rescueAvailableBelow20: 'Available when under 20 coins',
+      resetLocalData: 'Reset Local Data',
+      confirmResetBtn: 'Tap again to confirm reset',
+      confirmResetToast: 'Tap again to reset local data',
+      dataResetToast: 'Local data reset',
+      rankLadder: 'Rank Ladder',
+      rankLadderSub: 'Every win +1 pt · Every loss -1 pt (min 0)',
+      netWinsRange: '{a}–{b} net wins',
+      netWinsPlus: '{a}+ net wins',
+      statusUnlocked: 'Unlocked',
+      statusCurrent: 'Current',
+      winsAway: '{n} wins away',
+      rowLabel: 'Row',
+      currentLabel: 'Current',
+      max: 'MAX',
+      startClimb: 'Start Climb',
+      cashOutCoins: 'Cash Out {n} coins',
+      safeLabel: 'Safe',
+      bombsLabel: 'Bombs',
+      bombsUpper: 'BOMBS',
+      multLabel: 'Mult',
+      startMines: 'Start Mines',
+      diceHint: 'Pick Over or Under and roll',
+      rollUnder: 'Roll Under',
+      rollOver: 'Roll Over',
+      winChance: 'Win Chance',
+      multiplier: 'Multiplier',
+      payout: 'Payout',
+      rollDice: 'Roll Dice',
+      rolling: 'Rolling...',
+      diceWinMsg: 'Rolled {r} — Won {p} coins (+1 pt)',
+      diceLoseMsg: 'Rolled {r} — Missed (-1 pt)',
+      toastPromoted: 'Promoted to {tier}! (+{p} coins)',
+      toastWin: '+{p} coins  |  +1 pt',
+      toastBust: 'Bust! -1 pt',
+      toastRescue: 'Frost Rescue: +100 coins (0 pts)',
+      toastInvalidBet: 'Enter a valid bet (min 1 coin)',
+      toastNoCoins: 'Not enough coins',
+      toastFinishVault: 'Finish or Cash Out your climb first',
+      toastFinishMines: 'Finish or Cash Out your Mines round first',
+      tiers: ['Bronze', 'Silver', 'Gold', 'Platinum', 'Diamond', 'Crown', 'Ace', 'Conqueror']
+    },
+    ru: {
+      code: 'RU',
+      games: 'Игры',
+      leaderboard: 'Лидеры',
+      profile: 'Профиль',
+      rankProgress: 'ПРОГРЕСС РАНГА',
+      tierLadder: 'ЛЕСТНИЦА РАНГОВ',
+      viewRanks: 'Все ранги',
+      currentRank: 'Текущий ранг',
+      yourRank: 'Ваш ранг',
+      winCount: 'Победы',
+      pointsLabel: 'Очки',
+      leftToNext: 'До след. ранга',
+      maxRank: 'Макс. ранг',
+      bestWinStreakFoot: 'Рекорд: {n} побед',
+      streakDays: 'Серия {n} {unit}',
+      day1: 'день',
+      days: 'дн.',
+      rescueUnlocked: 'Frost Rescue доступен',
+      rescueBannerDesc: 'Помощь при низком балансе (+100 монет · 0 очков)',
+      claim100: '+100 монет',
+      arcade: 'Аркада',
+      frostVault: 'Frost Vault',
+      vaultDesc: '10 рядов кристаллов, обходи ловушки',
+      mines: 'Mines',
+      minesDesc: 'Сетка 5×5, избегай бомб',
+      diceRoll: 'Dice Roll',
+      diceDesc: 'Слайдер больше/меньше',
+      rankings: 'Рейтинг',
+      lbEmpty: 'Глобальный рейтинг появится здесь после подключения к серверу.',
+      ptsShort: 'очк.',
+      rankPrefix: 'Ранг',
+      language: 'ЯЗЫК',
+      totalRuns: 'Всего игр',
+      winRate: 'Винрейт',
+      bestWinStreak: 'Лучшая серия',
+      maxVaultRow: 'Макс. ряд Vault',
+      frostRescue: 'Frost Rescue',
+      bankrollProtection: 'Защита баланса',
+      rescueRuleDesc: 'Если баланс упадет ниже 20 монет, заберите бесплатные +100 монет Frost Rescue. Они восстанавливают только монеты и не дают очки ранга.',
+      claimRescueBtn: 'Забрать +100 монет',
+      rescueAvailableBelow20: 'Доступно при балансе ниже 20',
+      resetLocalData: 'Сбросить данные',
+      confirmResetBtn: 'Нажмите ещё раз для сброса',
+      confirmResetToast: 'Нажмите ещё раз для подтверждения',
+      dataResetToast: 'Локальные данные сброшены',
+      rankLadder: 'Таблица рангов',
+      rankLadderSub: 'Победа +1 очко · Поражение -1 очко (мин. 0)',
+      netWinsRange: '{a}–{b} чистых побед',
+      netWinsPlus: '{a}+ чистых побед',
+      statusUnlocked: 'Открыт',
+      statusCurrent: 'Текущий',
+      winsAway: 'Ещё {n} побед',
+      rowLabel: 'Ряд',
+      currentLabel: 'Текущий',
+      max: 'МАКС',
+      startClimb: 'Начать подъём',
+      cashOutCoins: 'Забрать {n} монет',
+      safeLabel: 'Чисто',
+      bombsLabel: 'Бомбы',
+      bombsUpper: 'БОМБЫ',
+      multLabel: 'Множ.',
+      startMines: 'Начать Mines',
+      diceHint: 'Выберите Больше или Меньше и бросьте',
+      rollUnder: 'Меньше',
+      rollOver: 'Больше',
+      winChance: 'Шанс',
+      multiplier: 'Множитель',
+      payout: 'Выплата',
+      rollDice: 'Бросить кости',
+      rolling: 'Бросаем...',
+      diceWinMsg: 'Выпало {r} — Выигрыш {p} монет (+1 очко)',
+      diceLoseMsg: 'Выпало {r} — Мимо (-1 очко)',
+      toastPromoted: 'Новый ранг: {tier}! (+{p} монет)',
+      toastWin: '+{p} монет  |  +1 очко',
+      toastBust: 'Поражение! -1 очко',
+      toastRescue: 'Frost Rescue: +100 монет (0 очков)',
+      toastInvalidBet: 'Введите ставку (мин. 1 монета)',
+      toastNoCoins: 'Недостаточно монет',
+      toastFinishVault: 'Сначала завершите или заберите выигрыш',
+      toastFinishMines: 'Сначала завершите раунд Mines',
+      tiers: ['Бронза', 'Серебро', 'Золото', 'Платина', 'Алмаз', 'Корона', 'Ас', 'Завоеватель']
+    },
+    uz: {
+      code: 'UZ',
+      games: "O'yinlar",
+      leaderboard: 'Reyting',
+      profile: 'Profil',
+      rankProgress: 'UNVON PROGRESSI',
+      tierLadder: 'UNVONLAR JADVALI',
+      viewRanks: 'Unvonlar',
+      currentRank: 'Joriy unvon',
+      yourRank: 'Sizning unvon',
+      winCount: "G'alabalar",
+      pointsLabel: 'Ballar',
+      leftToNext: 'Keyingi unvongacha',
+      maxRank: 'Maks. unvon',
+      bestWinStreakFoot: "Rekord: {n} g'alaba",
+      streakDays: 'Seriya {n} {unit}',
+      day1: 'kun',
+      days: 'kun',
+      rescueUnlocked: 'Frost Rescue ochildi',
+      rescueBannerDesc: 'Kam balans yordami (+100 tanga · 0 ball)',
+      claim100: '+100 tanga',
+      arcade: 'Arkada',
+      frostVault: 'Frost Vault',
+      vaultDesc: "10 qatorli kristall yo'l, tuzoqlardan qoch",
+      mines: 'Mines',
+      minesDesc: "5×5 katak, bombalardan saqlan",
+      diceRoll: 'Dice Roll',
+      diceDesc: 'yuqori/past slayder',
+      rankings: "Ro'yxat",
+      lbEmpty: "Global reyting serverga ulangandan so'ng shu yerda ko'rinadi.",
+      ptsShort: 'ball',
+      rankPrefix: 'Unvon',
+      language: 'TIL',
+      totalRuns: "Jami o'yinlar",
+      winRate: "G'alaba foizi",
+      bestWinStreak: 'Eng uzun seriya',
+      maxVaultRow: 'Maks. Vault qator',
+      frostRescue: 'Frost Rescue',
+      bankrollProtection: 'Balans himoyasi',
+      rescueRuleDesc: "Agar tangalaringiz 20 tadan kamaysa, bepul +100 tanga Frost Rescue oling. Yordam tangalari faqat balansni tiklaydi va unvon balli qo'shmaydi.",
+      claimRescueBtn: '+100 yordam tanga olish',
+      rescueAvailableBelow20: '20 tangadan kamida ochiladi',
+      resetLocalData: 'Malumotlarni tozalash',
+      confirmResetBtn: 'Tasdiqlash uchun yana bosing',
+      confirmResetToast: 'Tozalash uchun yana bir marta bosing',
+      dataResetToast: 'Mahalliy malumotlar tozalandi',
+      rankLadder: 'Unvonlar jadvali',
+      rankLadderSub: "Har g'alaba +1 ball · Har mag'lubiyat -1 ball (min 0)",
+      netWinsRange: "{a}–{b} sof g'alaba",
+      netWinsPlus: "{a}+ sof g'alaba",
+      statusUnlocked: 'Ochilgan',
+      statusCurrent: 'Joriy',
+      winsAway: "Yana {n} g'alaba",
+      rowLabel: 'Qator',
+      currentLabel: 'Joriy',
+      max: 'MAKS',
+      startClimb: 'Boshlash',
+      cashOutCoins: '{n} tanga yechish',
+      safeLabel: 'Xavfsiz',
+      bombsLabel: 'Bombalar',
+      bombsUpper: 'BOMBALAR',
+      multLabel: 'Koeff.',
+      startMines: 'Mines boshlash',
+      diceHint: 'Yuqori yoki Pastni tanlang va tashlang',
+      rollUnder: 'Past',
+      rollOver: 'Yuqori',
+      winChance: 'Imkoniyat',
+      multiplier: 'Koeffitsiyent',
+      payout: 'Yutuq',
+      rollDice: 'Zarni tashlash',
+      rolling: 'Tashlanmoqda...',
+      diceWinMsg: '{r} tushdi — {p} tanga yutdingiz (+1 ball)',
+      diceLoseMsg: '{r} tushdi — Omadsiz (-1 ball)',
+      toastPromoted: 'Yangi unvon: {tier}! (+{p} tanga)',
+      toastWin: '+{p} tanga  |  +1 ball',
+      toastBust: "Yutqazdingiz! -1 ball",
+      toastRescue: 'Frost Rescue: +100 tanga (0 ball)',
+      toastInvalidBet: "To'g'ri tikish kiriting (min 1 tanga)",
+      toastNoCoins: 'Tangalar yetarli emas',
+      toastFinishVault: "Avval o'yinni yakunlang yoki yechib oling",
+      toastFinishMines: "Avval Mines raundini yakunlang",
+      tiers: ['Bronza', 'Kumush', 'Oltin', 'Platina', 'Olmos', 'Toj', 'As', 'Fotih']
+    }
+  };
+
+  var LANG_ORDER = ['en', 'ru', 'uz'];
+
+  /* ==========================================================================
+     2. RANK TIERS & STATE PERSISTENCE (localStorage ONLY)
+     ========================================================================== */
+  var STORAGE_KEY = 'bmarket_arcade_state_v2';
+
+  var TIERS = [
+    { id: 'bronze',    min: 0,   c1: '#F4A974', c2: '#C76928', c3: '#7A340B', ribbon: '#D9381E' },
+    { id: 'silver',    min: 25,  c1: '#F1F5F9', c2: '#94A3B8', c3: '#475569', ribbon: '#2563EB' },
+    { id: 'gold',      min: 60,  c1: '#FEF08A', c2: '#EAB308', c3: '#A16207', ribbon: '#DC2626' },
+    { id: 'platinum',  min: 110, c1: '#A5F3FC', c2: '#06B6D4', c3: '#155E75', ribbon: '#0284C7' },
+    { id: 'diamond',   min: 180, c1: '#DDD6FE', c2: '#8B5CF6', c3: '#4C1D95', ribbon: '#7C3AED' },
+    { id: 'crown',     min: 270, c1: '#FDE68A', c2: '#F59E0B', c3: '#92400E', ribbon: '#E11D48' },
+    { id: 'ace',       min: 390, c1: '#FECDD3', c2: '#F43F5E', c3: '#881337', ribbon: '#F59E0B' },
+    { id: 'conqueror', min: 540, c1: '#FEF9C3', c2: '#F97316', c3: '#7C2D12', ribbon: '#B91C1C' }
+  ];
+
+  function getTelegramName() {
+    try {
+      if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.user) {
+        var u = window.Telegram.WebApp.initDataUnsafe.user;
+        return u.first_name || u.username || 'Player';
+      }
+    } catch (e) {}
+    return 'Player';
+  }
+
+  function getTodayKey() {
+    var d = new Date();
+    return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+  }
+
+  function getYesterdayKey() {
+    var d = new Date();
+    d.setDate(d.getDate() - 1);
+    return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+  }
+
+  function defaultState() {
+    return {
+      coins: 250,
+      points: 0,
+      runs: 0,
+      wins: 0,
+      winStreak: 0,
+      bestWinStreak: 0,
+      maxVaultRow: 0,
+      dailyStreak: 1,
+      lastVisit: getTodayKey(),
+      lang: 'en',
+      playerName: getTelegramName()
+    };
+  }
+
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return defaultState();
+      var parsed = JSON.parse(raw);
+      var def = defaultState();
+      for (var k in def) {
+        if (parsed[k] === undefined || parsed[k] === null) parsed[k] = def[k];
+      }
+      if (!I18N[parsed.lang]) parsed.lang = 'en';
+      return parsed;
+    } catch (e) {
+      return defaultState();
+    }
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {}
+  }
+
+  var state = loadState();
+
+  /* Update daily visit streak once per calendar day */
+  (function updateDailyStreak() {
+    var today = getTodayKey();
+    if (state.lastVisit !== today) {
+      if (state.lastVisit === getYesterdayKey()) {
+        state.dailyStreak = (state.dailyStreak || 0) + 1;
+      } else {
+        state.dailyStreak = 1;
+      }
+      state.lastVisit = today;
+      saveState();
+    }
+  })();
+
+  /* Translation helper */
+  function t(key, vars) {
+    var dict = I18N[state.lang] || I18N.en;
+    var str = dict[key] !== undefined ? dict[key] : (I18N.en[key] || key);
+    if (vars) {
+      for (var k in vars) {
+        str = str.replace(new RegExp('\\{' + k + '\\}', 'g'), vars[k]);
+      }
+    }
+    return str;
+  }
+
+  function getTierName(idx) {
+    var dict = I18N[state.lang] || I18N.en;
+    return dict.tiers[idx] || I18N.en.tiers[idx];
+  }
+
+  /* ==========================================================================
+     3. RANK MATH, PURE +1 / -1 POINTS & SVG CRESTS
+     ========================================================================== */
+  function getTierIndex(points) {
+    var idx = 0;
+    for (var i = 0; i < TIERS.length; i++) {
+      if (points >= TIERS[i].min) idx = i;
+    }
+    return idx;
+  }
+
+  function getTierProgress(points) {
+    var idx = getTierIndex(points);
+    var cur = TIERS[idx];
+    var next = TIERS[idx + 1] || null;
+    if (!next) {
+      return { idx: idx, cur: cur, next: null, left: 0, pct: 100 };
+    }
+    var span = next.min - cur.min;
+    var gained = Math.max(0, points - cur.min);
+    var pct = Math.min(100, Math.round((gained / span) * 100));
+    return { idx: idx, cur: cur, next: next, left: next.min - points, pct: pct };
+  }
+
+  /**
+   * Pure win/loss count: +1 on win, -1 on loss (floored at 0).
+   */
+  function updatePoints(won) {
+    state.points = won ? (state.points + 1) : Math.max(0, state.points - 1);
+    return getTierIndex(state.points);
+  }
+
+  function buildCrestSVG(tier, suffix) {
+    var id = 'g_' + tier.id + (suffix ? '_' + suffix : '');
+    return (
+      '<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+        '<defs>' +
+          '<linearGradient id="' + id + '" x1="10" y1="6" x2="54" y2="56" gradientUnits="userSpaceOnUse">' +
+            '<stop offset="0%" stop-color="' + tier.c1 + '"/>' +
+            '<stop offset="55%" stop-color="' + tier.c2 + '"/>' +
+            '<stop offset="100%" stop-color="' + tier.c3 + '"/>' +
+          '</linearGradient>' +
+        '</defs>' +
+        '<path d="M22 46L15 59L23 55L27 60L31 48Z" fill="' + tier.ribbon + '"/>' +
+        '<path d="M42 46L49 59L41 55L37 60L33 48Z" fill="' + tier.ribbon + '"/>' +
+        '<path d="M32 5L53 16V37C53 46.5 43.5 53 32 57C20.5 53 11 46.5 11 37V16L32 5Z" fill="url(#' + id + ')" stroke="rgba(255,255,255,0.75)" stroke-width="2.4"/>' +
+        '<path d="M32 10L48 18.5V35.5C48 42.5 40.5 47.8 32 51C23.5 47.8 16 42.5 16 35.5V18.5L32 10Z" fill="rgba(0,0,0,0.16)" stroke="rgba(255,255,255,0.28)" stroke-width="1.2"/>' +
+        '<path d="M21 36L23 23L29 28L32 21L35 28L41 23L43 36H21Z" fill="#FFFFFF" fill-opacity="0.92"/>' +
+        '<rect x="22" y="38" width="20" height="3" rx="1.5" fill="#FFFFFF" fill-opacity="0.88"/>' +
+      '</svg>'
+    );
+  }
+
+  /* ==========================================================================
+     4. TOAST & SHARED ROUND OUTCOME HANDLER
+     ========================================================================== */
+  var toastTimer = null;
+  function showToast(msg) {
+    var el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      el.classList.remove('show');
+    }, 2200);
+  }
+
+  function fmt(n) {
+    return Number(n || 0).toLocaleString();
+  }
+
+  function finishRound(won, payout, extra) {
+    var prevIdx = getTierIndex(state.points);
+    state.runs += 1;
+
+    if (won) {
+      var winAmt = Math.round(payout);
+      state.coins += winAmt;
+      state.wins += 1;
+      state.winStreak += 1;
+      if (state.winStreak > state.bestWinStreak) {
+        state.bestWinStreak = state.winStreak;
+      }
+      if (extra && extra.vaultRow && extra.vaultRow > state.maxVaultRow) {
+        state.maxVaultRow = extra.vaultRow;
+      }
+      var newIdx = updatePoints(true);
+      if (newIdx > prevIdx) {
+        showToast(t('toastPromoted', { tier: getTierName(newIdx), p: fmt(winAmt) }));
+      } else {
+        showToast(t('toastWin', { p: fmt(winAmt) }));
+      }
+    } else {
+      updatePoints(false);
+      state.winStreak = 0;
+      showToast(t('toastBust'));
+    }
+
+    saveState();
+    syncUI();
+  }
+
+  /* ==========================================================================
+     5. RANK LADDER MODAL
+     ========================================================================== */
+  function renderRankLadder() {
+    var listEl = document.getElementById('ranks-list');
+    if (!listEl) return;
+    listEl.innerHTML = '';
+
+    var curIdx = getTierIndex(state.points);
+    var prog = getTierProgress(state.points);
+
+    for (var i = 0; i < TIERS.length; i++) {
+      var tier = TIERS[i];
+      var nextT = TIERS[i + 1] || null;
+      var rangeTxt = nextT
+        ? t('netWinsRange', { a: tier.min, b: nextT.min - 1 })
+        : t('netWinsPlus', { a: tier.min });
+
+      var row = document.createElement('div');
+      var statusHTML = '';
+      var progHTML = '';
+
+      if (i < curIdx) {
+        row.className = 'ladder-row is-unlocked';
+        statusHTML = '<span class="ladder-badge badge-unlocked">' + t('statusUnlocked') + '</span>';
+      } else if (i === curIdx) {
+        row.className = 'ladder-row is-current';
+        statusHTML = '<span class="ladder-badge badge-current">' + t('statusCurrent') + '</span>';
+        progHTML =
+          '<div class="ladder-prog">' +
+            '<div class="ladder-prog-fill" style="width:' + prog.pct + '%"></div>' +
+          '</div>';
+      } else {
+        row.className = 'ladder-row';
+        var away = Math.max(1, tier.min - state.points);
+        statusHTML = '<span class="ladder-badge badge-locked">' + t('winsAway', { n: fmt(away) }) + '</span>';
+      }
+
+      row.innerHTML =
+        '<div class="ladder-crest">' + buildCrestSVG(tier, 'lad_' + i) + '</div>' +
+        '<div class="ladder-mid">' +
+          '<div class="ladder-name">' + getTierName(i) + '</div>' +
+          '<div class="ladder-req">' + rangeTxt + '</div>' +
+          progHTML +
+        '</div>' +
+        statusHTML;
+
+      listEl.appendChild(row);
+    }
+  }
+
+  function openRanksModal() {
+    renderRankLadder();
+    document.getElementById('ranks-modal').classList.add('show');
+  }
+
+  function closeRanksModal() {
+    document.getElementById('ranks-modal').classList.remove('show');
+  }
+
+  /* ==========================================================================
+     6. SERVER-READY LEADERBOARD & FULL UI SYNC
+     ========================================================================== */
+  function renderBoard(rows) {
+    var listEl = document.getElementById('lb-list');
+    listEl.innerHTML = '';
+    for (var i = 0; i < rows.length; i++) {
+      var r = rows[i];
+      var row = document.createElement('div');
+      row.className = 'lb-row' + (r.isMe ? ' me' : '');
+      row.innerHTML =
+        '<div class="lb-rank">#' + (i + 1) + '</div>' +
+        '<div class="lb-info">' +
+          '<span class="lb-name"></span>' +
+          '<span class="tier-badge">' + r.tier + '</span>' +
+        '</div>' +
+        '<div class="lb-pts">' + fmt(r.points) + ' ' + t('ptsShort') + '</div>';
+      row.querySelector('.lb-name').textContent = r.name;
+      listEl.appendChild(row);
+    }
+  }
+
+  function applyStaticTranslations() {
+    var els = document.querySelectorAll('[data-i18n]');
+    for (var i = 0; i < els.length; i++) {
+      var key = els[i].getAttribute('data-i18n');
+      els[i].textContent = t(key);
+    }
+    var langPills = document.querySelectorAll('.js-lang-cycle');
+    for (var l = 0; l < langPills.length; l++) {
+      langPills[l].textContent = t('code');
+    }
+    var segBtns = document.querySelectorAll('#lang-seg button');
+    for (var s = 0; s < segBtns.length; s++) {
+      segBtns[s].classList.toggle('on', segBtns[s].getAttribute('data-lang') === state.lang);
+    }
+  }
+
+  function syncUI() {
+    applyStaticTranslations();
+
+    var prog = getTierProgress(state.points);
+    var tierName = getTierName(prog.idx);
+
+    var coinEls = document.querySelectorAll('.js-coins');
+    for (var i = 0; i < coinEls.length; i++) coinEls[i].textContent = fmt(state.coins);
+
+    var dailyEls = document.querySelectorAll('.js-daily');
+    for (var j = 0; j < dailyEls.length; j++) dailyEls[j].textContent = state.dailyStreak;
+
+    document.getElementById('hub-best-wrap').innerHTML =
+      t('bestWinStreakFoot', { n: '<b>' + fmt(state.bestWinStreak) + '</b>' });
+
+    var dayUnit = state.dailyStreak === 1 ? t('day1') : t('days');
+    document.getElementById('hub-daily-wrap').innerHTML =
+      t('streakDays', { n: '<b>' + state.dailyStreak + '</b>', unit: '<b>' + dayUnit + '</b>' });
+
+    var tierEls = document.querySelectorAll('.js-tier-name');
+    for (var k = 0; k < tierEls.length; k++) tierEls[k].textContent = tierName;
+
+    var crestEls = document.querySelectorAll('.js-crest');
+    for (var c = 0; c < crestEls.length; c++) {
+      crestEls[c].innerHTML = buildCrestSVG(prog.cur, 'hero_' + c);
+    }
+
+    var ptsEls = document.querySelectorAll('.js-points');
+    for (var p = 0; p < ptsEls.length; p++) ptsEls[p].textContent = fmt(state.points);
+
+    var nextEls = document.querySelectorAll('.js-next-line');
+    for (var n = 0; n < nextEls.length; n++) {
+      nextEls[n].innerHTML = prog.next
+        ? t('leftToNext') + ' - <b>' + fmt(prog.left) + '</b>'
+        : '<b>' + t('maxRank') + '</b>';
+    }
+
+    var progEls = document.querySelectorAll('.js-prog');
+    for (var pr = 0; pr < progEls.length; pr++) progEls[pr].style.width = prog.pct + '%';
+
+    var lowCoins = state.coins < 20;
+    document.getElementById('rescue-bar').classList.toggle('show', lowCoins);
+    var profRescueBtn = document.getElementById('prof-rescue-btn');
+    profRescueBtn.disabled = !lowCoins;
+    profRescueBtn.textContent = lowCoins ? t('claimRescueBtn') : t('rescueAvailableBelow20');
+
+    var displayName = state.playerName || 'Player';
+    var nameInput = document.getElementById('prof-name-input');
+    if (document.activeElement !== nameInput) {
+      nameInput.value = displayName;
+    }
+    document.getElementById('prof-avatar').textContent = displayName.charAt(0).toUpperCase();
+    document.getElementById('prof-sub').textContent =
+      t('rankPrefix') + ': ' + tierName + ' \u00B7 ' + fmt(state.points) + ' ' + t('ptsShort');
+
+    var wr = state.runs > 0 ? Math.round((state.wins / state.runs) * 100) : 0;
+    document.getElementById('st-runs').textContent = fmt(state.runs);
+    document.getElementById('st-wr').textContent = wr + '%';
+    document.getElementById('st-best-streak').textContent = fmt(state.bestWinStreak);
+    document.getElementById('st-vault').textContent = state.maxVaultRow + '/10';
+
+    renderBoard([
+      { name: displayName, tier: tierName, points: state.points, isMe: true }
+    ]);
+
+    renderVaultTower(false);
+    renderMinesGrid(false);
+    updateDiceStats();
+
+    if (document.getElementById('ranks-modal').classList.contains('show')) {
+      renderRankLadder();
+    }
+  }
+
+  /* ==========================================================================
+     7. NAVIGATION, LANGUAGE SWITCHING, PROFILE & FROST RESCUE
+     ========================================================================== */
+  var tabbar = document.getElementById('tabbar');
+  var tabBtns = tabbar.querySelectorAll('button[data-tab]');
+
+  function showView(viewId) {
+    var views = document.querySelectorAll('.view');
+    for (var i = 0; i < views.length; i++) {
+      views[i].classList.toggle('active', views[i].id === viewId);
+    }
+
+    var isMainTab = (viewId === 'v-games' || viewId === 'v-board' || viewId === 'v-profile');
+    tabbar.classList.toggle('hidden', !isMainTab);
+
+    if (isMainTab) {
+      for (var tb = 0; tb < tabBtns.length; tb++) {
+        tabBtns[tb].classList.toggle('on', tabBtns[tb].getAttribute('data-tab') === viewId);
+      }
+    }
+    window.scrollTo(0, 0);
+  }
+
+  for (var tb = 0; tb < tabBtns.length; tb++) {
+    tabBtns[tb].addEventListener('click', function () {
+      showView(this.getAttribute('data-tab'));
+    });
+  }
+
+  document.getElementById('open-vault').addEventListener('click', function () { showView('v-vault'); });
+  document.getElementById('open-mines').addEventListener('click', function () { showView('v-mines'); });
+  document.getElementById('open-dice').addEventListener('click', function () { showView('v-dice'); });
+
+  function setLanguage(lang) {
+    if (!I18N[lang]) return;
+    state.lang = lang;
+    saveState();
+    syncUI();
+  }
+
+  var langCycleBtns = document.querySelectorAll('.js-lang-cycle');
+  for (var lc = 0; lc < langCycleBtns.length; lc++) {
+    langCycleBtns[lc].addEventListener('click', function () {
+      var nextIdx = (LANG_ORDER.indexOf(state.lang) + 1) % LANG_ORDER.length;
+      setLanguage(LANG_ORDER[nextIdx]);
+    });
+  }
+
+  var langSegBtns = document.querySelectorAll('#lang-seg button');
+  for (var ls = 0; ls < langSegBtns.length; ls++) {
+    langSegBtns[ls].addEventListener('click', function () {
+      setLanguage(this.getAttribute('data-lang'));
+    });
+  }
+
+  var nameInputEl = document.getElementById('prof-name-input');
+  nameInputEl.addEventListener('change', function () {
+    var clean = this.value.trim();
+    state.playerName = clean || 'Player';
+    saveState();
+    syncUI();
+  });
+
+  var rescueBtns = document.querySelectorAll('.js-claim-rescue');
+  for (var rbi = 0; rbi < rescueBtns.length; rbi++) {
+    rescueBtns[rbi].addEventListener('click', function () {
+      if (state.coins >= 20) return;
+      state.coins += 100;
+      saveState();
+      syncUI();
+      showToast(t('toastRescue'));
+    });
+  }
+
+  var openRankBtns = document.querySelectorAll('.js-open-ranks');
+  for (var rb = 0; rb < openRankBtns.length; rb++) {
+    openRankBtns[rb].addEventListener('click', openRanksModal);
+  }
+  document.getElementById('ranks-close').addEventListener('click', closeRanksModal);
+  document.getElementById('ranks-modal').addEventListener('click', function (e) {
+    if (e.target === this) closeRanksModal();
+  });
+
+  function readBet(inputId) {
+    var val = Math.floor(Number(document.getElementById(inputId).value));
+    if (!val || val < 1) {
+      showToast(t('toastInvalidBet'));
+      return 0;
+    }
+    if (val > state.coins) {
+      showToast(t('toastNoCoins'));
+      return 0;
+    }
+    return val;
+  }
+
+  /* ==========================================================================
+     8. MINI-GAME 1: FROST VAULT (10 ROWS x 5 TILES, 1 TRAP PER ROW)
+     ========================================================================== */
+  var VAULT_MULTS = [1.2, 1.5, 1.9, 2.4, 3.0, 3.8, 4.8, 6.2, 8.0, 10.5];
+  var vault = { active: false, bet: 0, row: 0, traps: [], picks: [], bustRow: -1, bustCol: -1 };
+
+  function renderVaultTower(revealAll) {
+    var tower = document.getElementById('v-tower');
+    if (!tower) return;
+    tower.innerHTML = '';
+
+    for (var r = 0; r < 10; r++) {
+      var rowEl = document.createElement('div');
+      rowEl.className = 'trow' + (vault.active && r === vault.row ? ' act' : '');
+
+      var multEl = document.createElement('div');
+      multEl.className = 'tmult';
+      multEl.textContent = VAULT_MULTS[r].toFixed(1) + 'x';
+      rowEl.appendChild(multEl);
+
+      var cellsEl = document.createElement('div');
+      cellsEl.className = 'tcells';
+
+      for (var c = 0; c < 5; c++) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'tile';
+
+        var isTrap = vault.traps[r] === c;
+
+        if (r < vault.row) {
+          if (vault.picks[r] === c) {
+            btn.classList.add('safe');
+            btn.textContent = '\uD83D\uDC8E';
+          } else if (isTrap) {
+            btn.classList.add('dim');
+            btn.textContent = '\u274C';
+          } else {
+            btn.classList.add('dim');
+          }
+        } else if (revealAll && vault.traps.length === 10) {
+          if (vault.bustRow === r && vault.bustCol === c) {
+            btn.classList.add('trap');
+            btn.textContent = '\uD83D\uDCA5';
+          } else if (isTrap) {
+            btn.classList.add('dim');
+            btn.textContent = '\u274C';
+          }
+        } else if (vault.active && r === vault.row) {
+          (function (colIdx) {
+            btn.addEventListener('click', function () { pickVaultTile(colIdx); });
+          })(c);
+        }
+
+        cellsEl.appendChild(btn);
+      }
+      rowEl.appendChild(cellsEl);
+      tower.appendChild(rowEl);
+    }
+
+    document.getElementById('v-row').textContent = vault.row + '/10';
+    var curPayout = vault.row > 0 ? Math.round(vault.bet * VAULT_MULTS[vault.row - 1]) : 0;
+    document.getElementById('v-cur').textContent = vault.row > 0
+      ? fmt(curPayout) + ' (' + VAULT_MULTS[vault.row - 1].toFixed(1) + 'x)'
+      : '-';
+
+    var cashBtn = document.getElementById('v-cash');
+    cashBtn.disabled = !vault.active || vault.row === 0;
+    cashBtn.textContent = t('cashOutCoins', { n: fmt(curPayout) });
+  }
+
+  function startVault() {
+    var bet = readBet('v-bet');
+    if (!bet) return;
+    state.coins -= bet;
+    saveState();
+
+    var traps = [];
+    for (var r = 0; r < 10; r++) {
+      traps.push(Math.floor(Math.random() * 5));
+    }
+
+    vault = { active: true, bet: bet, row: 0, traps: traps, picks: [], bustRow: -1, bustCol: -1 };
+    document.getElementById('v-setup').style.display = 'none';
+    document.getElementById('v-play').style.display = 'block';
+    syncUI();
+  }
+
+  function pickVaultTile(col) {
+    if (!vault.active) return;
+    if (vault.traps[vault.row] === col) {
+      vault.active = false;
+      vault.bustRow = vault.row;
+      vault.bustCol = col;
+      document.getElementById('v-setup').style.display = 'block';
+      document.getElementById('v-play').style.display = 'none';
+      finishRound(false, 0);
+      renderVaultTower(true);
+    } else {
+      vault.picks[vault.row] = col;
+      vault.row += 1;
+      if (vault.row >= 10) {
+        cashOutVault();
+      } else {
+        renderVaultTower(false);
+      }
+    }
+  }
+
+  function cashOutVault() {
+    if (!vault.active || vault.row === 0) return;
+    var cleared = vault.row;
+    var payout = Math.round(vault.bet * VAULT_MULTS[cleared - 1]);
+    vault.active = false;
+    document.getElementById('v-setup').style.display = 'block';
+    document.getElementById('v-play').style.display = 'none';
+    finishRound(true, payout, { vaultRow: cleared });
+    renderVaultTower(true);
+  }
+
+  document.getElementById('v-start').addEventListener('click', startVault);
+  document.getElementById('v-cash').addEventListener('click', cashOutVault);
+  document.getElementById('v-back').addEventListener('click', function () {
+    if (vault.active) {
+      showToast(t('toastFinishVault'));
+      return;
+    }
+    showView('v-games');
+  });
+
+  var vChips = document.querySelectorAll('[data-vbet]');
+  for (var vc = 0; vc < vChips.length; vc++) {
+    vChips[vc].addEventListener('click', function () {
+      var v = this.getAttribute('data-vbet');
+      document.getElementById('v-bet').value = v === 'max' ? Math.max(1, state.coins) : v;
+    });
+  }
+
+  /* ==========================================================================
+     9. MINI-GAME 2: MINES (5x5 GRID)
+     ========================================================================== */
+  var mines = { active: false, bet: 0, bombsCount: 5, bombs: [], opened: [], hitBomb: -1 };
+
+  function calcMinesMult(openedCount, bombsCount) {
+    if (openedCount === 0) return 1;
+    var mult = 1;
+    for (var i = 0; i < openedCount; i++) {
+      mult *= (25 - i) / (25 - bombsCount - i);
+    }
+    return Math.max(1.01, Number((mult * 0.97).toFixed(2)));
+  }
+
+  function renderMinesGrid(revealAll) {
+    var grid = document.getElementById('m-grid');
+    if (!grid) return;
+    grid.innerHTML = '';
+
+    for (var i = 0; i < 25; i++) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'mcell';
+
+      var isOpened = mines.opened.indexOf(i) !== -1;
+      var isBomb = mines.bombs.indexOf(i) !== -1;
+
+      if (isOpened) {
+        btn.classList.add('safe');
+        btn.textContent = '\uD83D\uDC8E';
+        btn.disabled = true;
+      } else if (revealAll && isBomb) {
+        btn.classList.add('bomb');
+        btn.textContent = i === mines.hitBomb ? '\uD83D\uDCA5' : '\uD83D\uDCA3';
+        btn.disabled = true;
+      } else if (!mines.active) {
+        btn.disabled = true;
+      } else {
+        (function (idx) {
+          btn.addEventListener('click', function () { pickMineCell(idx); });
+        })(i);
+      }
+
+      grid.appendChild(btn);
+    }
+
+    var safeTotal = 25 - mines.bombsCount;
+    document.getElementById('m-safe').textContent = mines.opened.length + '/' + safeTotal;
+
+    var mult = calcMinesMult(mines.opened.length, mines.bombsCount);
+    var payout = mines.opened.length > 0 ? Math.round(mines.bet * mult) : 0;
+
+    document.getElementById('m-right').innerHTML = mines.active && mines.opened.length > 0
+      ? t('multLabel') + ' <b>' + mult.toFixed(2) + 'x</b>'
+      : t('bombsLabel') + ' <b>' + mines.bombsCount + '</b>';
+
+    var cashBtn = document.getElementById('m-cash');
+    cashBtn.disabled = !mines.active || mines.opened.length === 0;
+    cashBtn.textContent = t('cashOutCoins', { n: fmt(payout) });
+  }
+
+  function startMines() {
+    var bet = readBet('m-bet');
+    if (!bet) return;
+    state.coins -= bet;
+    saveState();
+
+    var bombs = [];
+    while (bombs.length < mines.bombsCount) {
+      var idx = Math.floor(Math.random() * 25);
+      if (bombs.indexOf(idx) === -1) bombs.push(idx);
+    }
+
+    mines.active = true;
+    mines.bet = bet;
+    mines.bombs = bombs;
+    mines.opened = [];
+    mines.hitBomb = -1;
+
+    document.getElementById('m-setup').style.display = 'none';
+    document.getElementById('m-play').style.display = 'block';
+    syncUI();
+  }
+
+  function pickMineCell(idx) {
+    if (!mines.active || mines.opened.indexOf(idx) !== -1) return;
+    if (mines.bombs.indexOf(idx) !== -1) {
+      mines.active = false;
+      mines.hitBomb = idx;
+      document.getElementById('m-setup').style.display = 'block';
+      document.getElementById('m-play').style.display = 'none';
+      finishRound(false, 0);
+      renderMinesGrid(true);
+    } else {
+      mines.opened.push(idx);
+      if (mines.opened.length >= 25 - mines.bombsCount) {
+        cashOutMines();
+      } else {
+        renderMinesGrid(false);
+      }
+    }
+  }
+
+  function cashOutMines() {
+    if (!mines.active || mines.opened.length === 0) return;
+    var mult = calcMinesMult(mines.opened.length, mines.bombsCount);
+    var payout = Math.round(mines.bet * mult);
+    mines.active = false;
+    document.getElementById('m-setup').style.display = 'block';
+    document.getElementById('m-play').style.display = 'none';
+    finishRound(true, payout);
+    renderMinesGrid(true);
+  }
+
+  document.getElementById('m-start').addEventListener('click', startMines);
+  document.getElementById('m-cash').addEventListener('click', cashOutMines);
+  document.getElementById('m-back').addEventListener('click', function () {
+    if (mines.active) {
+      showToast(t('toastFinishMines'));
+      return;
+    }
+    showView('v-games');
+  });
+
+  var mBombChips = document.querySelectorAll('[data-mbomb]');
+  for (var mb = 0; mb < mBombChips.length; mb++) {
+    mBombChips[mb].addEventListener('click', function () {
+      for (var x = 0; x < mBombChips.length; x++) mBombChips[x].classList.remove('on');
+      this.classList.add('on');
+      mines.bombsCount = Number(this.getAttribute('data-mbomb'));
+      renderMinesGrid(false);
+    });
+  }
+
+  var mBetChips = document.querySelectorAll('[data-mbet]');
+  for (var mc = 0; mc < mBetChips.length; mc++) {
+    mBetChips[mc].addEventListener('click', function () {
+      var v = this.getAttribute('data-mbet');
+      document.getElementById('m-bet').value = v === 'max' ? Math.max(1, state.coins) : v;
+    });
+  }
+
+  /* ==========================================================================
+     10. MINI-GAME 3: DICE ROLL (OVER / UNDER SLIDER + INSTANT ROLL ANIMATION)
+     ========================================================================== */
+  var diceMode = 'over';
+  var diceTarget = 50;
+  var diceRolling = false;
+
+  function updateDiceStats() {
+    var chance = diceMode === 'over' ? (100 - diceTarget) : diceTarget;
+    var mult = Number((98 / chance).toFixed(2));
+    var bet = Math.max(0, Math.floor(Number(document.getElementById('d-bet').value) || 0));
+    var payout = Math.round(bet * mult);
+
+    document.getElementById('d-t1').textContent = diceTarget;
+    document.getElementById('d-t2').textContent = diceTarget;
+    document.getElementById('d-chance').textContent = chance + '%';
+    document.getElementById('d-mult').textContent = mult.toFixed(2) + '\u00D7';
+    document.getElementById('d-pay').textContent = fmt(payout);
+  }
+
+  document.getElementById('d-under').addEventListener('click', function () {
+    diceMode = 'under';
+    this.classList.add('on');
+    document.getElementById('d-over').classList.remove('on');
+    updateDiceStats();
+  });
+
+  document.getElementById('d-over').addEventListener('click', function () {
+    diceMode = 'over';
+    this.classList.add('on');
+    document.getElementById('d-under').classList.remove('on');
+    updateDiceStats();
+  });
+
+  document.getElementById('d-slider').addEventListener('input', function () {
+    diceTarget = Number(this.value);
+    updateDiceStats();
+  });
+
+  document.getElementById('d-bet').addEventListener('input', updateDiceStats);
+
+  var dChips = document.querySelectorAll('[data-dbet]');
+  for (var dc = 0; dc < dChips.length; dc++) {
+    dChips[dc].addEventListener('click', function () {
+      var v = this.getAttribute('data-dbet');
+      document.getElementById('d-bet').value = v === 'max' ? Math.max(1, state.coins) : v;
+      updateDiceStats();
+    });
+  }
+
+  document.getElementById('d-roll').addEventListener('click', function () {
+    if (diceRolling) return;
+    var bet = readBet('d-bet');
+    if (!bet) return;
+
+    diceRolling = true;
+    state.coins -= bet;
+    saveState();
+    syncUI();
+
+    var rollBtn = document.getElementById('d-roll');
+    var numEl = document.getElementById('d-num');
+    var resEl = document.getElementById('d-res');
+    rollBtn.disabled = true;
+    resEl.className = 'dres';
+    resEl.textContent = t('rolling');
+
+    var ticks = 0;
+    var anim = setInterval(function () {
+      numEl.textContent = Math.floor(Math.random() * 101);
+      ticks += 1;
+      if (ticks >= 7) {
+        clearInterval(anim);
+        var roll = Math.floor(Math.random() * 101);
+        var chance = diceMode === 'over' ? (100 - diceTarget) : diceTarget;
+        var mult = Number((98 / chance).toFixed(2));
+        var won = diceMode === 'over' ? (roll > diceTarget) : (roll < diceTarget);
+        var payout = won ? Math.round(bet * mult) : 0;
+
+        numEl.textContent = roll;
+        if (won) {
+          resEl.className = 'dres win';
+          resEl.textContent = t('diceWinMsg', { r: roll, p: fmt(payout) });
+        } else {
+          resEl.className = 'dres lose';
+          resEl.textContent = t('diceLoseMsg', { r: roll });
+        }
+
+        diceRolling = false;
+        rollBtn.disabled = false;
+        finishRound(won, payout);
+      }
+    }, 35);
+  });
+
+  document.getElementById('d-back').addEventListener('click', function () {
+    showView('v-games');
+  });
+
+  /* Initial Render */
+  syncUI();
+})();
+</script>
+</body>
+</html>
